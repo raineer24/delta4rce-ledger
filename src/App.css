@@ -900,3 +900,126 @@ option { background: #141c14; }
 .loadout-ref { display: flex; align-items: center; gap: 6px; background: #101810; border: 1px solid #2a3a2a; border-radius: 8px; padding: 4px 8px; }
 .loadout-label { color: #8fae8f; font-size: 0.72rem; white-space: nowrap; }
 .loadout-ref input { width: 70px; background: transparent; border: none; color: #e8f0e8; font-size: 0.85rem; }
+
+/* Recent Days Cards */
+.recent-days {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.day-card {
+  background: #141c14;
+  border: 1px solid #243024;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.day-label {
+  color: #8fae8f;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.day-net {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+.day-ext {
+  font-size: 0.85rem;
+}
+.day-kills {
+  font-size: 0.85rem;
+  color: #6a7a6a;
+}
+
+/* Quarterly Modal Trigger */
+.quarterly-btn {
+  background: #1e2e1e;
+  border: 1px solid #2a3a2a;
+  color: #8fae8f;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  margin-left: 12px;
+}
+.quarterly-btn:hover {
+  background: #2a3a2a;
+}
+
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-content {
+  background: #0f1010;
+  border: 1px solid #2a3a2a;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 900px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.modal-header h2 {
+  color: #bfe0bf;
+  margin: 0;
+}
+.modal-close {
+  background: none;
+  border: none;
+  color: #8fae8f;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.modal-close:hover {
+  color: #e06060;
+}
+
+/* Quarterly Grid */
+.quarterly-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.quarterly-cell {
+  background: #141c14;
+  border: 1px solid #243024;
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+.quarterly-cell.empty {
+  opacity: 0.4;
+}
+.quarterly-cell.gain .q-net { color: #6fdb6f; }
+.quarterly-cell.loss .q-net { color: #e06060; }
+.q-label {
+  font-size: 0.75rem;
+  color: #6a7a6a;
+  margin-bottom: 6px;
+}
+.q-net {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+.q-sub {
+  font-size: 0.75rem;
+  color: #6a7a6a;
+}

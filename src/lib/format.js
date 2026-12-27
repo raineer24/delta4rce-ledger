@@ -20,3 +20,13 @@ export const raidTs = (r) => r.ts || new Date(r.date).getTime();
 export const fmtDT = (ts) => { const d = new Date(ts); return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${fmtTime(ts)}`; };
 export const parseSignedInt = (v) => parseInt(String(v).replace(/[−–—]/g, '-').replace(/[^0-9-]/g, ''), 10);
 export const parseUnsignedInt = (v) => parseInt(String(v).replace(/[^0-9]/g, ''), 10);
+export const getYesterdayStart = () => {
+  const t = new Date(); t.setDate(t.getDate() - 1); t.setHours(0, 0, 0, 0); return t;
+};
+export const getDayBeforeStart = () => {
+  const t = new Date(); t.setDate(t.getDate() - 2); t.setHours(0, 0, 0, 0); return t;
+};
+export const fmtWeekRange = (start) => {
+  const end = new Date(start); end.setDate(start.getDate() + 6);
+  return `${start.getMonth() + 1}.${start.getDate()}-${end.getMonth() + 1}.${end.getDate()}`;
+};
