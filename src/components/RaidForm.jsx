@@ -3,7 +3,7 @@ import { OPERATORS, MAPS } from '../lib/constants';
 import { fmt, nowDateStr, nowTimeStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
 
 export default function RaidForm({ balance, allStats, loadoutCost, setLoadoutCost, lastOperator, addRaid,
-  onOpenSession, onAddTx, onSync, onOpenLedger, onExport, onImport }) {
+  onOpenSession, onSync, onOpenLedger, onExport, onImport }) {
   const [inputValue, setInputValue] = useState('');
   const [grossInput, setGrossInput] = useState('');
   const [kills, setKills] = useState('');
@@ -35,7 +35,6 @@ export default function RaidForm({ balance, allStats, loadoutCost, setLoadoutCos
       <div><span className="label">All-Time Net</span><span className={allStats.total >= 0 ? 'gain' : 'loss'}>{allStats.total >= 0 ? '+' : ''}{fmt(allStats.total)}</span></div>
       <div className="balance-actions">
         <button className="session-btn" onClick={onOpenSession}>🧮 Log Session</button>
-        <button className="tx-btn" onClick={onAddTx}>💰 Log Tx</button>
         <button className="sync-btn" onClick={onSync}>Sync ⬡</button>
         <button className="ledger-btn" onClick={onOpenLedger}>📜 Ledger</button>
         <button className="backup-btn" onClick={onExport}>⬇ Backup</button>
