@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { OPERATORS, MAPS } from '../lib/constants';
 import { fmt, nowDateStr, nowTimeStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
 
-export default function RaidForm({ balance, allStats, loadoutCost, setLoadoutCost, lastOperator, addRaid,
+export default function RaidForm({ balance, allStats, lastOperator, addRaid,
   onOpenSession, onSync, onOpenLedger, onExport, onImport }) {
   const [inputValue, setInputValue] = useState('');
   const [grossInput, setGrossInput] = useState('');

@@ -24,7 +24,7 @@ export function useTracker() {
   const addRaid = (data) => {
     const net = parseSignedInt(data.inputValue);
     if (isNaN(net)) return false;
-    const gear = loadoutCost;
+    const gear = 0;
     const gross = data.extracted ? (parseUnsignedInt(data.grossInput) || null) : null;
     const killsNum = parseUnsignedInt(data.kills) || 0;
     let ts = new Date(`${data.raidDate}T${data.raidTime || '00:00'}`).getTime();
