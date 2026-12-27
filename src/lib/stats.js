@@ -123,7 +123,5 @@ export const buildInsights = (raids, balance, goal = 5000000) => {
   }
   let best = null;
   for (const r of real) { if (!best || r.net > best.net) best = r; }
-  const remaining = Math.max(0, goal - balance);
-  const runsToGoal = avgNet > 0 ? Math.ceil(remaining / avgNet) : null;
-  return { count, ext, extRate, net, avgNet, kills, deaths, kd, hourDeaths, hourRuns, lateDeaths, modes, best, remaining, runsToGoal };
+  return { count, ext, extRate, net, avgNet, kills, deaths, kd, hourDeaths, hourRuns, lateDeaths, modes, best };
 };
