@@ -1,0 +1,129 @@
+import { useState, useEffect, useMemo } from 'react';
+import { loadInitial, loadSeed } from '../lib/storage';
+import { STORAGE_KEY, DEFAULT_BALANCE, DEFAULT_GEAR, SLEEP_GAP_HOURS } from '../lib/constants';
+import { getTodayStart, getWeekStart, fmt, nowDateStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
+import { calcStats, computeRaidBalances, buildLedgerDays, buildRaidGroups } from '../lib/stats';
+
+const INITIAL = loadSeed() || loadInitial();
+
+export function useTracker() {
+  const [raids, setRaids] = useState(INITIAL.raids || []);
+  const [transactions, setTransactions] = useState(INITIAL.transactions || []);
+  const [balance, setBalance] = useState(typeof INITIAL.balance === 'number' ? INITIAL.balance : DEFAULT_BALANCE);
+  const [defaultGear, setDefaultGear] = useState(typeof INITIAL.defaultGear === 'number' ? INITIAL.defaultGear : DEFAULT_GEAR);
+  const [lastSaved, setLastSaved] = useState(null);
+  const [saveStatus, setSaveStatus] = useState('idle');
+
+  useEffect(() => {
+    setSaveStatus('saving');
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ raids, transactions, balance, defaultGear, _at: Date.now() }));
+    setLastSaved(new Date());
+    setSaveStatus('saved');
+  }, [raids, transactions, balance, defaultGear]);
+
+  // --- Raid actions ---
+  const addRaid = (data) => {
+    const net = parseSignedInt(data.inputValue);
+    if (isNaN(net)) return false;
+    const gear = parseUnsignedInt(data.gearValue) || 0;
+    const gross = data.extracted ? (parseUnsignedInt(data.grossInput) || null) : null;
+    const killsNum = parseUnsignedInt(data.kills) || 0;
+    let ts = new Date(`${data.raidDate}T${data.raidTime || '00:00'}`).getTime();
+    if (isNaN(ts)) ts = Date.now();
+    setRaids((prev) => [{ id: Date.now(), ts, net, gross, gear, kills: killsNum, character: data.character, map: data.map, extracted: data.extracted, date: new Date(ts).toLocaleString() }, ...prev]);
+    setDefaultGear(gear);
+    return true;
+  };
+  const removeRaid = (id) => setRaids((prev) => prev.filter((r) => r.id !== id));
+  const editRaid = (id, updates) => setRaids((prev) => prev.map((r) => (r.id === id ? { ...r, ...updates } : r)));
+
+  // --- Session ---
+  const saveSession = (data) => {
+    const a = parseUnsignedInt(data.sStart), b = parseUnsignedInt(data.sEnd);
+    if (isNaN(a) || isNaN(b)) return false;
+    const net = (b - a) * 1000;
+    const killsNum = parseUnsignedInt(data.sKills) || 0;
+    const raidCount = parseUnsignedInt(data.sCount) || 0;
+    let ts = new Date(`${data.sDate}T${data.sTime || '00:00'}`).getTime();
+    if (isNaN(ts)) ts = Date.now();
+    let note = (data.sNote || '').trim();
+    if (raidCount > 0) note = note ? `${raidCount} raids · ${note}` : `${raidCount} raids`;
+    setRaids((prev) => [{ id: Date.now(), ts, net, gross: null, gear: 0, kills: killsNum, character: 'Session', map: 'Bulk Session', extracted: net >= 0, session: true, raidCount, note, date: new Date(ts).toLocaleString() }, ...prev]);
+    setBalance(b * 1000);
+    return true;
+  };
+
+  // --- Transactions ---
+  const addTransaction = (type, amountStr, isCost) => {
+    let amount = parseSignedInt(amountStr);
+    if (isNaN(amount)) return false;
+    amount = isCost ? -Math.abs(amount) : Math.abs(amount);
+    setTransactions((prev) => [{ id: Date.now(), ts: Date.now(), type, amount, date: new Date().toLocaleString() }, ...prev]);
+    setBalance((b) => b + amount);
+    return true;
+  };
+  const removeTransaction = (id) => {
+    const tx = transactions.find((t) => t.id === id);
+    if (!tx) return;
+    setTransactions((prev) => prev.filter((t) => t.id !== id));
+    setBalance((b) => b - tx.amount);
+  };
+  const syncBalance = (newBalK) => {
+    const k = parseUnsignedInt(newBalK);
+    if (isNaN(k)) return;
+    const newBal = k * 1000; const delta = newBal - balance;
+    if (delta === 0) return;
+    setTransactions((prev) => [{ id: Date.now(), ts: Date.now(), type: 'Sync ⬡', amount: delta, date: new Date().toLocaleString() }, ...prev]);
+    setBalance(newBal);
+  };
+
+  // --- Backup / Restore / Reset ---
+  const exportBackup = () => {
+    const blob = new Blob([JSON.stringify({ app: STORAGE_KEY, _at: Date.now(), _atLabel: new Date().toLocaleString(), raids, transactions, balance, defaultGear }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `df-tracker-${nowDateStr()}.json`; a.click(); URL.revokeObjectURL(a.href);
+  };
+  const importBackup = (file) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const d = JSON.parse(reader.result);
+        if (!Array.isArray(d.raids)) throw new Error('bad');
+        if (!window.confirm(`Restore ${d.raids.length} raids · balance ${fmt(d.balance)}?\n\nThis OVERWRITES current data.`)) return;
+        setRaids(d.raids);
+        setTransactions(Array.isArray(d.transactions) ? d.transactions : []);
+        setBalance(typeof d.balance === 'number' ? d.balance : DEFAULT_BALANCE);
+        setDefaultGear(typeof d.defaultGear === 'number' ? d.defaultGear : DEFAULT_GEAR);
+      } catch { window.alert('Invalid backup file.'); }
+    };
+    reader.readAsText(file);
+  };
+  const resetAll = () => {
+    if (!window.confirm('Clear ALL records, transactions, and reset balance?')) return;
+    setRaids([]); setTransactions([]); setBalance(DEFAULT_BALANCE); setDefaultGear(DEFAULT_GEAR);
+  };
+
+  // --- Derived stats ---
+  const todayStart = getTodayStart(); const weekStart = getWeekStart();
+  const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
+  const count = raids.filter((r) => !r.session).length;
+  const todayRaids = raids.filter((r) => (r.ts || new Date(r.date).getTime()) >= todayStart.getTime());
+  const weeklyRaids = raids.filter((r) => (r.ts || new Date(r.date).getTime()) >= weekStart.getTime());
+  const todayStats = calcStats(todayRaids); const weeklyStats = calcStats(weeklyRaids); const allStats = calcStats(raids);
+  const todayCount = todayRaids.filter((r) => !r.session).length;
+  const todayExtractionRate = todayCount ? ((todayStats.extractions / todayCount) * 100).toFixed(1) : '0.0';
+  const todayDeaths = todayCount - todayStats.extractions;
+  const todayKd = todayDeaths > 0 ? (Number.isInteger(todayStats.kills / todayDeaths) ? String(todayStats.kills / todayDeaths) : (todayStats.kills / todayDeaths).toFixed(2)) : String(todayStats.kills);
+  const weekLabel = `${weekStart.getMonth() + 1}.${weekStart.getDate()}-${weekEnd.getMonth() + 1}.${weekEnd.getDate()}`;
+  const avgExtractedValue = allStats.lootCount ? Math.round(allStats.loot / allStats.lootCount) : null;
+  const weekAvgLoot = weeklyStats.lootCount ? Math.round(weeklyStats.loot / weeklyStats.lootCount) : null;
+  const raidBalances = useMemo(() => computeRaidBalances(raids, transactions, balance), [raids, transactions, balance]);
+  const ledgerDays = useMemo(() => buildLedgerDays(raids, transactions, balance), [raids, transactions, balance]);
+  const raidGroups = useMemo(() => buildRaidGroups(raids, SLEEP_GAP_HOURS), [raids]);
+  const txNet = transactions.reduce((s, t) => s + t.amount, 0);
+
+  return { raids, transactions, balance, defaultGear, lastSaved, saveStatus,
+    addRaid, removeRaid, editRaid, saveSession, addTransaction, removeTransaction, syncBalance,
+    exportBackup, importBackup, resetAll,
+    count, todayStats, weeklyStats, allStats, todayCount, todayExtractionRate, todayKd,
+    weekLabel, avgExtractedValue, weekAvgLoot, raidBalances, ledgerDays, raidGroups, txNet };
+}

@@ -1,0 +1,71 @@
+import { isExtracted, fmt, fmtDay, pad } from './format';
+
+export const calcStats = (list) =>
+  list.reduce((acc, r) => {
+    acc.total += r.net;
+    if (r.net >= 0) acc.profit += r.net; else acc.loss += r.net;
+    if (r.session) return acc;
+    acc.kills += r.kills; acc.gear += r.gear || 0; acc.gross += r.net > 0 ? r.net : 0;
+    if (isExtracted(r)) { acc.extractions += 1; if (r.gross != null) { acc.loot += r.gross; acc.lootCount += 1; } }
+    if (r.net >= 0) acc.wins += 1; else acc.losses += 1;
+    return acc;
+  }, { total: 0, gross: 0, profit: 0, loss: 0, wins: 0, losses: 0, kills: 0, extractions: 0, gear: 0, loot: 0, lootCount: 0 });
+
+export const computeRaidBalances = (raids, transactions, balance) => {
+  const events = [
+    ...raids.map((r) => ({ ts: r.ts, net: r.net, isRaid: true, raidId: r.id })),
+    ...transactions.map((t) => ({ ts: t.ts, net: t.amount, isRaid: false })),
+  ];
+  events.sort((a, b) => a.ts - b.ts);
+  const map = new Map(); let cur = balance;
+  for (let i = events.length - 1; i >= 0; i--) { const ev = events[i]; if (ev.isRaid) map.set(ev.raidId, cur); cur -= ev.net; }
+  return map;
+};
+
+export const buildLedgerDays = (raids, transactions, balance) => {
+  const events = [
+    ...raids.map((r) => ({ kind: 'raid', ts: r.ts, net: r.net, label: r.map,
+      sub: r.session ? `${r.kills} kills · Session${r.note ? ' · ' + r.note : ''}`
+        : `${r.kills} kills · ${isExtracted(r) ? 'Extracted' : 'Died'} · Gear ${fmt(r.gear || 0)}${r.gross != null ? ` · Loot ${fmt(r.gross)}` : ''}`,
+      id: 'r' + r.id })),
+    ...transactions.map((t) => ({ kind: 'tx', ts: t.ts, net: t.amount, label: t.type, sub: t.date, id: 't' + t.id })),
+  ];
+  events.sort((a, b) => a.ts - b.ts);
+  const byDay = {};
+  for (const e of events) { const key = new Date(e.ts).toDateString(); (byDay[key] = byDay[key] || []).push(e); }
+  const days = Object.entries(byDay).map(([key, evs]) => {
+    const dayStart = new Date(evs[0].ts); dayStart.setHours(0, 0, 0, 0);
+    const deltaFromDayOn = events.filter((e) => e.ts >= dayStart.getTime()).reduce((s, e) => s + e.net, 0);
+    let running = balance - deltaFromDayOn;
+    const rows = evs.map((e) => { running += e.net; return { ...e, running }; });
+    return { key, dateLabel: fmtDay(evs[0].ts), startBal: balance - deltaFromDayOn, endBal: running, rows };
+  });
+  days.sort((a, b) => b.rows[b.rows.length - 1].ts - a.rows[a.rows.length - 1].ts);
+  return days;
+};
+
+export const buildRaidGroups = (raids, sleepGapHours) => {
+  const groups = {};
+  for (const r of raids) {
+    const d = new Date(r.ts || new Date(r.date).getTime());
+    const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    (groups[key] = groups[key] || []).push(r);
+  }
+  const arr = Object.entries(groups).map(([key, list]) => {
+    const sorted = [...list].sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    const firstId = sorted.length ? sorted[0].id : null;
+    const lastId = sorted.length ? sorted[sorted.length - 1].id : null;
+    let n = 0, w = 0, l = 0;
+    for (const r of sorted) { n += r.session ? r.raidCount || 1 : 1; if (!r.session) { if (isExtracted(r)) w++; else l++; } }
+    const net = sorted.reduce((s, r) => s + r.net, 0);
+    const nonSession = sorted.filter((r) => !r.session);
+    const sleepIds = new Set(); const wakeIds = new Set();
+    for (let i = 0; i < nonSession.length - 1; i++) {
+      const gap = (nonSession[i + 1].ts - nonSession[i].ts) / (1000 * 60 * 60);
+      if (gap >= sleepGapHours) { sleepIds.add(nonSession[i].id); wakeIds.add(nonSession[i + 1].id); }
+    }
+    return { key, sorted, firstId, lastId, n, w, l, net, sleepIds, wakeIds };
+  });
+  arr.sort((a, b) => (a.key < b.key ? 1 : -1));
+  return arr;
+};
