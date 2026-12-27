@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatNumber, formatTime } from '../lib/format';
+import { fmt, fmtTime } from '../lib/format';
 
 export default function RaidList({ raids, count, txCount, raidGroups, raidBalances, onRemove, onEdit, onReset }) {
   const [expandedDates, setExpandedDates] = useState({});
@@ -37,7 +37,7 @@ export default function RaidList({ raids, count, txCount, raidGroups, raidBalanc
                 <span style={{ color: '#4caf50', fontWeight: 'bold' }}>{date}</span>
                 <span style={{ color: '#888' }}>× {dayRaids.length}</span>
                 <span style={{ color: dayNet >= 0 ? '#4caf50' : '#f44336', fontWeight: 'bold', fontSize: '1.2rem' }}>
-                  {dayNet >= 0 ? '+' : ''}{formatNumber(dayNet)}
+                  {dayNet >= 0 ? '+' : ''}{fmt(dayNet)}
                 </span>
               </div>
               <div style={{ textAlign: 'right' }}>
@@ -50,7 +50,7 @@ export default function RaidList({ raids, count, txCount, raidGroups, raidBalanc
             {/* Raid Rows */}
             {isExpanded && dayRaids.map((raid, idx) => {
               const isProfit = raid.net >= 0;
-              const time = formatTime(raid.ts);
+              const time = fmtTime(raid.ts);
               
               return (
                 <div key={raid.id || idx} style={{ 
@@ -67,12 +67,12 @@ export default function RaidList({ raids, count, txCount, raidGroups, raidBalanc
                       fontWeight: 'bold',
                       minWidth: '120px'
                     }}>
-                      {isProfit ? '+' : ''}{formatNumber(raid.net)}
+                      {isProfit ? '+' : ''}{fmt(raid.net)}
                     </div>
 
                     {/* Badges */}
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
-                      {raid.loot > 0 && raid.net < raid.loot && (
+                      {raid.gross > 0 && raid.net < raid.gross && (
                         <span style={{ background: '#333', color: '#ff9800', padding: '2px 6px', borderRadius: '4px', fontSize: '0.7rem', border: '1px solid #ff9800' }}>LOOT</span>
                       )}
                       {raid.note && raid.note.toLowerCase().includes('sleep') && (
@@ -83,10 +83,10 @@ export default function RaidList({ raids, count, txCount, raidGroups, raidBalanc
                       )}
                     </div>
 
-                    {/* SECONDARY: Details (Operator, Mode, Kills, Status, Loot) */}
+                    {/* SECONDARY: Details (Character, Map, Kills, Status, Gross) */}
                     <div style={{ color: '#888', fontSize: '0.9rem' }}>
-                      {raid.operator || 'Unknown'} · {raid.mode || 'Normal'} · {raid.kills || 0}k · {raid.extracted ? 'EXT' : 'DIED'}
-                      {raid.loot > 0 && <span> · Loot {formatNumber(raid.loot)}</span>}
+                      {raid.character || 'Unknown'} · {raid.map || 'Normal'} · {raid.kills || 0}k · {raid.extracted ? 'EXT' : 'DIED'}
+                      {raid.gross > 0 && <span> · Loot {fmt(raid.gross)}</span>}
                       <span style={{ marginLeft: '0.5rem', color: '#666' }}>· {time}</span>
                     </div>
                   </div>
