@@ -108,7 +108,6 @@ export const buildInsights = (raids, balance, goal = 5000000) => {
   const kills = real.reduce((s, r) => s + (r.kills || 0), 0);
   const deaths = count - ext;
   const kd = deaths ? kills / deaths : kills;
-  let streak = 0; for (const r of real) { if (isExtracted(r)) streak++; else break; }
   const hourDeaths = {}, hourRuns = {};
   for (const r of real) {
     const h = new Date(r.ts).getHours();
@@ -122,9 +121,9 @@ export const buildInsights = (raids, balance, goal = 5000000) => {
     (modes[m] = modes[m] || { n: 0, e: 0, net: 0 });
     modes[m].n++; if (isExtracted(r)) modes[m].e++; modes[m].net += r.net;
   }
-  let best = null, worst = null;
-  for (const r of real) { if (!best || r.net > best.net) best = r; if (!worst || r.net < worst.net) worst = r; }
+  let best = null;
+  for (const r of real) { if (!best || r.net > best.net) best = r; }
   const remaining = Math.max(0, goal - balance);
   const runsToGoal = avgNet > 0 ? Math.ceil(remaining / avgNet) : null;
-  return { count, ext, extRate, net, avgNet, kills, deaths, kd, streak, hourDeaths, hourRuns, lateDeaths, modes, best, worst, remaining, runsToGoal };
+  return { count, ext, extRate, net, avgNet, kills, deaths, kd, hourDeaths, hourRuns, lateDeaths, modes, best, remaining, runsToGoal };
 };
