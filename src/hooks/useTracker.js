@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { loadInitial, loadSeed } from '../lib/storage';
 import { STORAGE_KEY, DEFAULT_BALANCE, DEFAULT_GEAR, SLEEP_GAP_HOURS } from '../lib/constants';
-import { getTodayStart, getWeekStart, getYesterdayStart, getDayBeforeStart, fmt, nowDateStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
+import { getTodayStart, getYesterdayStart, getDayBeforeStart, get7DaysAgo, fmt, nowDateStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
 import { calcStats, computeRaidBalances, buildLedgerDays, buildRaidGroups, buildOperatorStats, buildInsights } from '../lib/stats';
 
 const INITIAL = loadSeed() || loadInitial();
@@ -100,29 +100,36 @@ export function useTracker() {
     setRaids([]); setTransactions([]); setBalance(DEFAULT_BALANCE); setLoadoutCost(DEFAULT_GEAR);
   };
 
-  const todayStart = getTodayStart(); const weekStart = getWeekStart();
-  const yesterdayStart = getYesterdayStart(); const dayBeforeStart = getDayBeforeStart();
-  const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
+  const todayStart = getTodayStart();
+  const yesterdayStart = getYesterdayStart();
+  const dayBeforeStart = getDayBeforeStart();
+  const sevenDaysAgo = get7DaysAgo();
+
   const count = raids.filter((r) => !r.session).length;
   const todayRaids = raids.filter((r) => (r.ts || new Date(r.date).getTime()) >= todayStart.getTime());
-  const weeklyRaids = raids.filter((r) => (r.ts || new Date(r.date).getTime()) >= weekStart.getTime());
+  const weeklyRaids = raids.filter((r) => (r.ts || new Date(r.date).getTime()) >= sevenDaysAgo.getTime());
   const yesterdayRaids = raids.filter((r) => { const ts = r.ts || new Date(r.date).getTime(); return ts >= yesterdayStart.getTime() && ts < todayStart.getTime(); });
   const dayBeforeRaids = raids.filter((r) => { const ts = r.ts || new Date(r.date).getTime(); return ts >= dayBeforeStart.getTime() && ts < yesterdayStart.getTime(); });
 
-  const todayStats = calcStats(todayRaids); const weeklyStats = calcStats(weeklyRaids); const allStats = calcStats(raids);
-  const yesterdayStats = calcStats(yesterdayRaids); const dayBeforeStats = calcStats(dayBeforeRaids);
+  const todayStats = calcStats(todayRaids);
+  const weeklyStats = calcStats(weeklyRaids);
+  const allStats = calcStats(raids);
+  const yesterdayStats = calcStats(yesterdayRaids);
+  const dayBeforeStats = calcStats(dayBeforeRaids);
 
   const todayCount = todayRaids.filter((r) => !r.session).length;
   const yesterdayCount = yesterdayRaids.filter((r) => !r.session).length;
   const dayBeforeCount = dayBeforeRaids.filter((r) => !r.session).length;
+  const weeklyCount = weeklyRaids.filter((r) => !r.session).length;
 
   const todayExtractionRate = todayCount ? ((todayStats.extractions / todayCount) * 100).toFixed(1) : '0.0';
   const yesterdayExtRate = yesterdayCount ? ((yesterdayStats.extractions / yesterdayCount) * 100).toFixed(0) : '—';
   const dayBeforeExtRate = dayBeforeCount ? ((dayBeforeStats.extractions / dayBeforeCount) * 100).toFixed(0) : '—';
+  const weeklyExtRate = weeklyCount ? ((weeklyStats.extractions / weeklyCount) * 100).toFixed(1) : '0.0';
 
   const todayDeaths = todayCount - todayStats.extractions;
   const todayKd = todayDeaths > 0 ? (Number.isInteger(todayStats.kills / todayDeaths) ? String(todayStats.kills / todayDeaths) : (todayStats.kills / todayDeaths).toFixed(2)) : String(todayStats.kills);
-  const weekLabel = `${weekStart.getMonth() + 1}.${weekStart.getDate()}-${weekEnd.getMonth() + 1}.${weekEnd.getDate()}`;
+  const weekLabel = `Last 7 Days`;
   const avgExtractedValue = allStats.lootCount ? Math.round(allStats.loot / allStats.lootCount) : null;
   const weekAvgLoot = weeklyStats.lootCount ? Math.round(weeklyStats.loot / weeklyStats.lootCount) : null;
   const raidBalances = useMemo(() => computeRaidBalances(raids, transactions, balance), [raids, transactions, balance]);
@@ -137,5 +144,5 @@ export function useTracker() {
     exportBackup, importBackup, resetAll,
     count, todayStats, weeklyStats, allStats, todayCount, todayExtractionRate, todayKd,
     yesterdayStats, dayBeforeStats, yesterdayCount, dayBeforeCount, yesterdayExtRate, dayBeforeExtRate,
-    weekLabel, avgExtractedValue, weekAvgLoot, raidBalances, ledgerDays, raidGroups, operatorStats, insights, txNet };
+    weeklyCount, weeklyExtRate, weekLabel, avgExtractedValue, weekAvgLoot, raidBalances, ledgerDays, raidGroups, operatorStats, insights, txNet };
 }

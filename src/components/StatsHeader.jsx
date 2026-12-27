@@ -3,13 +3,18 @@ import { fmt, fmtM, fmtTime } from '../lib/format';
 const DAILY_GOAL = 500000;
 
 export default function StatsHeader({ saveStatus, lastSaved, avgExtractedValue, allStats,
-  todayStats, todayCount, todayExtractionRate, todayKd, weeklyStats, weekAvgLoot, weekLabel,
+  todayStats, todayCount, todayExtractionRate, todayKd, weeklyStats, weekAvgLoot, weekLabel, weeklyCount, weeklyExtRate,
   yesterdayStats, dayBeforeStats, yesterdayCount, dayBeforeCount, yesterdayExtRate, dayBeforeExtRate,
   onOpenQuarterly }) {
   const statusLabel = saveStatus === 'saving' ? '💾 Saving...' : saveStatus === 'saved' ? '✅ Local saved' : '';
   const goalProgress = Math.min(100, Math.max(0, (todayStats.total / DAILY_GOAL) * 100));
   const goalRemaining = Math.max(0, DAILY_GOAL - todayStats.total);
   const goalMet = todayStats.total >= DAILY_GOAL;
+
+  const yesterdayWins = yesterdayStats.extractions;
+  const yesterdayLosses = yesterdayCount - yesterdayWins;
+  const dayBeforeWins = dayBeforeStats.extractions;
+  const dayBeforeLosses = dayBeforeCount - dayBeforeWins;
 
   return (<>
     <div className="save-bar">
@@ -66,20 +71,34 @@ export default function StatsHeader({ saveStatus, lastSaved, avgExtractedValue, 
         <span className={`day-net ${yesterdayStats.total >= 0 ? 'gain' : 'loss'}`}>
           {yesterdayStats.total >= 0 ? '+' : ''}{fmt(yesterdayStats.total)}
         </span>
-        <span className={`day-ext ${yesterdayExtRate !== '—' && parseInt(yesterdayExtRate) < 80 ? 'loss' : 'gain'}`}>
-          {yesterdayExtRate}% ext ({yesterdayStats.extractions}/{yesterdayCount})
-        </span>
-        <span className="day-kills">{yesterdayStats.kills} kills</span>
+        <div className="day-wl">
+          <span className={`day-ext ${yesterdayExtRate !== '—' && parseInt(yesterdayExtRate) < 80 ? 'loss' : 'gain'}`}>
+            {yesterdayExtRate}% ext
+          </span>
+          <span className="day-wl-badge">
+            <span className="wl-kills">⚔ {yesterdayStats.kills}</span>
+            <span className="wl-wins">{yesterdayWins}W</span>
+            <span className="wl-losses">{yesterdayLosses}L</span>
+          </span>
+        </div>
+        <span className="day-matches">{yesterdayCount} matches</span>
       </div>
       <div className="day-card">
         <span className="day-label">Day Before</span>
         <span className={`day-net ${dayBeforeStats.total >= 0 ? 'gain' : 'loss'}`}>
           {dayBeforeStats.total >= 0 ? '+' : ''}{fmt(dayBeforeStats.total)}
         </span>
-        <span className={`day-ext ${dayBeforeExtRate !== '—' && parseInt(dayBeforeExtRate) < 80 ? 'loss' : 'gain'}`}>
-          {dayBeforeExtRate}% ext ({dayBeforeStats.extractions}/{dayBeforeCount})
-        </span>
-        <span className="day-kills">{dayBeforeStats.kills} kills</span>
+        <div className="day-wl">
+          <span className={`day-ext ${dayBeforeExtRate !== '—' && parseInt(dayBeforeExtRate) < 80 ? 'loss' : 'gain'}`}>
+            {dayBeforeExtRate}% ext
+          </span>
+          <span className="day-wl-badge">
+            <span className="wl-kills">⚔ {dayBeforeStats.kills}</span>
+            <span className="wl-wins">{dayBeforeWins}W</span>
+            <span className="wl-losses">{dayBeforeLosses}L</span>
+          </span>
+        </div>
+        <span className="day-matches">{dayBeforeCount} matches</span>
       </div>
     </div>
 
@@ -96,6 +115,9 @@ export default function StatsHeader({ saveStatus, lastSaved, avgExtractedValue, 
         <div className="weekly-stat"><span className="wlabel">Gear Risked</span><span className="wvalue small">{fmt(weeklyStats.gear)}</span></div>
         <div className="weekly-divider" />
         <div className="weekly-stat"><span className="wlabel">Avg Loot / Extraction</span><span className="wvalue small gain">{weekAvgLoot != null ? fmt(weekAvgLoot) : '—'}</span></div>
+      </div>
+      <div className="weekly-substats">
+        <span>{weeklyCount} runs · {weeklyExtRate}% ext · {weeklyStats.kills} kills</span>
       </div>
     </div>
   </>);

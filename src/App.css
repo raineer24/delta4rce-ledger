@@ -1023,3 +1023,216 @@ option { background: #141c14; }
   font-size: 0.75rem;
   color: #6a7a6a;
 }
+
+/* Day Card W/L Badge */
+.day-wl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.day-wl-badge {
+  display: flex;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.wl-kills {
+  color: #bfe0bf;
+}
+.wl-wins {
+  color: #6fdb6f;
+}
+.wl-losses {
+  color: #e06060;
+}
+.day-matches {
+  font-size: 0.75rem;
+  color: #6a7a6a;
+}
+
+/* Weekly Substats */
+.weekly-substats {
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: #6a7a6a;
+  text-align: center;
+}
+
+/* Transaction List Redesign */
+.tx-section {
+  margin-top: 24px;
+  background: #141c14;
+  border: 1px solid #243024;
+  border-radius: 10px;
+  padding: 16px;
+}
+.tx-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.tx-header h3 {
+  margin: 0;
+  color: #bfe0bf;
+  font-size: 1rem;
+}
+.tx-net {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.tx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tx-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #0f1010;
+  border-radius: 6px;
+  border-left: 3px solid;
+}
+.tx-row.gain {
+  border-left-color: #6fdb6f;
+}
+.tx-row.loss {
+  border-left-color: #e06060;
+}
+.tx-amount {
+  font-size: 1.1rem;
+  font-weight: bold;
+  min-width: 100px;
+}
+.tx-row.gain .tx-amount {
+  color: #6fdb6f;
+}
+.tx-row.loss .tx-amount {
+  color: #e06060;
+}
+.tx-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tx-type {
+  font-size: 0.9rem;
+  color: #bfe0bf;
+}
+.tx-date {
+  font-size: 0.75rem;
+  color: #6a7a6a;
+}
+.tx-delete {
+  background: #e06060;
+  border: none;
+  color: white;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.tx-delete:hover {
+  background: #ff4040;
+}
+
+/* Session Modal */
+.session-modal {
+  max-width: 500px;
+}
+.session-info {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 12px;
+  background: #1e2e1e;
+  border-radius: 8px;
+}
+.session-info-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.si-label {
+  font-size: 0.75rem;
+  color: #6a7a6a;
+  text-transform: uppercase;
+}
+.si-value {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #bfe0bf;
+}
+.session-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.form-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-label {
+  font-size: 0.8rem;
+  color: #8fae8f;
+  text-transform: uppercase;
+}
+.form-label-full {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-row input,
+.form-label-full input {
+  background: #0f1010;
+  border: 1px solid #2a3a2a;
+  border-radius: 6px;
+  padding: 10px;
+  color: #e8f0e8;
+  font-size: 0.95rem;
+}
+.form-row input:focus,
+.form-label-full input:focus {
+  outline: none;
+  border-color: #6fdb6f;
+}
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+.btn-cancel,
+.btn-save {
+  flex: 1;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+.btn-cancel {
+  background: #2a3a2a;
+  color: #bfe0bf;
+}
+.btn-cancel:hover {
+  background: #3a4a3a;
+}
+.btn-save {
+  background: #6fdb6f;
+  color: #0f1010;
+}
+.btn-save:hover {
+  background: #5fbf5f;
+}
