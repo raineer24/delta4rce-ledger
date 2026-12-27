@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CHARACTERS, MAPS } from '../lib/constants';
+import { OPERATORS, MAPS } from '../lib/constants';
 import { fmt, nowDateStr, nowTimeStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
 
 export default function RaidForm({ balance, allStats, defaultGear, addRaid,
@@ -62,7 +62,14 @@ export default function RaidForm({ balance, allStats, defaultGear, addRaid,
       <label className="extract-check"><input type="checkbox" checked={extracted} onChange={(e) => setExtracted(e.target.checked)} /><span>Extracted</span></label>
       <input className="date-input" type="date" value={raidDate} onChange={(e) => setRaidDate(e.target.value)} />
       <input className="time-input" type="time" value={raidTime} onChange={(e) => setRaidTime(e.target.value)} />
-      <select value={character} onChange={(e) => setCharacter(e.target.value)}>{CHARACTERS.map((c) => <option key={c}>{c}</option>)}</select>
+      <select className="char-select" value={character} onChange={(e) => setCharacter(e.target.value)}>
+        {Object.entries(OPERATORS).map(([cls, ops]) => (
+          <optgroup key={cls} label={`${cls} ────────`}>
+            {ops.map((o) => <option key={o.name} value={o.name}>{o.icon} {o.name}</option>)}
+          </optgroup>
+        ))}
+        <option value="Other">➕ Other</option>
+      </select>
       <select value={map} onChange={(e) => setMap(e.target.value)}>{MAPS.map((m) => <option key={m}>{m}</option>)}</select>
       <button className="add-btn" onClick={add}>Add Raid</button>
     </div>

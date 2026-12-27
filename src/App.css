@@ -861,3 +861,23 @@ details.hint p {
   border-color: #f97316 !important;
   font-weight: bold;
 }
+
+/* Operator Stats */
+.op-stats { margin-top: 28px; }
+.op-stats h2 { font-size: 1.1rem; margin-bottom: 10px; }
+.op-verdict { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.op-chip { background: #1e2a1e; border: 1px solid #3a5a3a; border-radius: 20px; padding: 4px 12px; font-size: 0.82rem; }
+.op-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.op-table th { text-align: left; padding: 8px 10px; cursor: pointer; color: #8fae8f; border-bottom: 2px solid #2a3a2a; user-select: none; white-space: nowrap; }
+.op-table th:hover { color: #bfe0bf; }
+.op-table th.sorted { color: #6fdb6f; }
+.op-table td { padding: 8px 10px; border-bottom: 1px solid #1c241c; white-space: nowrap; }
+.op-table tr:hover td { background: #141c14; }
+.op-name { display: flex; align-items: center; gap: 8px; }
+.op-icon { font-size: 1.2rem; }
+.op-cls { display: block; color: #7a8a7a; font-size: 0.72rem; }
+.is-best { color: #6fdb6f; font-weight: 600; }
+.op-note { color: #7a8a7a; font-size: 0.75rem; margin-top: 8px; }
+.char-select { max-width: 170px; }
+optgroup { background: #101810; color: #8fae8f; font-style: normal; }
+option { background: #141c14; }

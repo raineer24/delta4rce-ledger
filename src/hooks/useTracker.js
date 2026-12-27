@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { loadInitial, loadSeed } from '../lib/storage';
 import { STORAGE_KEY, DEFAULT_BALANCE, DEFAULT_GEAR, SLEEP_GAP_HOURS } from '../lib/constants';
 import { getTodayStart, getWeekStart, fmt, nowDateStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
-import { calcStats, computeRaidBalances, buildLedgerDays, buildRaidGroups } from '../lib/stats';
+import { calcStats, computeRaidBalances, buildLedgerDays, buildRaidGroups, buildOperatorStats } from '../lib/stats';
 
 const INITIAL = loadSeed() || loadInitial();
 
@@ -21,7 +21,6 @@ export function useTracker() {
     setSaveStatus('saved');
   }, [raids, transactions, balance, defaultGear]);
 
-  // --- Raid actions ---
   const addRaid = (data) => {
     const net = parseSignedInt(data.inputValue);
     if (isNaN(net)) return false;
@@ -37,7 +36,6 @@ export function useTracker() {
   const removeRaid = (id) => setRaids((prev) => prev.filter((r) => r.id !== id));
   const editRaid = (id, updates) => setRaids((prev) => prev.map((r) => (r.id === id ? { ...r, ...updates } : r)));
 
-  // --- Session ---
   const saveSession = (data) => {
     const a = parseUnsignedInt(data.sStart), b = parseUnsignedInt(data.sEnd);
     if (isNaN(a) || isNaN(b)) return false;
@@ -53,7 +51,6 @@ export function useTracker() {
     return true;
   };
 
-  // --- Transactions ---
   const addTransaction = (type, amountStr, isCost) => {
     let amount = parseSignedInt(amountStr);
     if (isNaN(amount)) return false;
@@ -77,7 +74,6 @@ export function useTracker() {
     setBalance(newBal);
   };
 
-  // --- Backup / Restore / Reset ---
   const exportBackup = () => {
     const blob = new Blob([JSON.stringify({ app: STORAGE_KEY, _at: Date.now(), _atLabel: new Date().toLocaleString(), raids, transactions, balance, defaultGear }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `df-tracker-${nowDateStr()}.json`; a.click(); URL.revokeObjectURL(a.href);
@@ -102,7 +98,6 @@ export function useTracker() {
     setRaids([]); setTransactions([]); setBalance(DEFAULT_BALANCE); setDefaultGear(DEFAULT_GEAR);
   };
 
-  // --- Derived stats ---
   const todayStart = getTodayStart(); const weekStart = getWeekStart();
   const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
   const count = raids.filter((r) => !r.session).length;
@@ -119,11 +114,12 @@ export function useTracker() {
   const raidBalances = useMemo(() => computeRaidBalances(raids, transactions, balance), [raids, transactions, balance]);
   const ledgerDays = useMemo(() => buildLedgerDays(raids, transactions, balance), [raids, transactions, balance]);
   const raidGroups = useMemo(() => buildRaidGroups(raids, SLEEP_GAP_HOURS), [raids]);
+  const operatorStats = useMemo(() => buildOperatorStats(raids), [raids]);
   const txNet = transactions.reduce((s, t) => s + t.amount, 0);
 
   return { raids, transactions, balance, defaultGear, lastSaved, saveStatus,
     addRaid, removeRaid, editRaid, saveSession, addTransaction, removeTransaction, syncBalance,
     exportBackup, importBackup, resetAll,
     count, todayStats, weeklyStats, allStats, todayCount, todayExtractionRate, todayKd,
-    weekLabel, avgExtractedValue, weekAvgLoot, raidBalances, ledgerDays, raidGroups, txNet };
+    weekLabel, avgExtractedValue, weekAvgLoot, raidBalances, ledgerDays, raidGroups, operatorStats, txNet };
 }

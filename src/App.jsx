@@ -8,6 +8,7 @@ import TransactionList from './components/TransactionList';
 import RaidList from './components/RaidList';
 import SessionModal from './components/SessionModal';
 import LedgerModal from './components/LedgerModal';
+import OperatorStats from './components/OperatorStats';
 
 export default function App() {
   const t = useTracker();
@@ -41,6 +42,7 @@ export default function App() {
       <TransactionList transactions={t.transactions} txNet={t.txNet} onRemove={t.removeTransaction} />
       <RaidList raids={t.raids} count={t.count} txCount={t.transactions.length} raidGroups={t.raidGroups}
         raidBalances={t.raidBalances} onRemove={t.removeRaid} onEdit={t.editRaid} onReset={t.resetAll} />
+      <OperatorStats stats={t.operatorStats} />
       {showSession && <SessionModal balance={t.balance} onClose={() => setShowSession(false)} onSave={t.saveSession} />}
       {showLedger && <LedgerModal ledgerDays={t.ledgerDays} onClose={() => setShowLedger(false)} />}
     </div>

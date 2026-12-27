@@ -69,3 +69,31 @@ export const buildRaidGroups = (raids, sleepGapHours) => {
   arr.sort((a, b) => (a.key < b.key ? 1 : -1));
   return arr;
 };
+
+export const buildOperatorStats = (raids) => {
+  const groups = {};
+  for (const r of raids) {
+    if (r.session) continue;
+    const key = r.character || 'Unknown';
+    (groups[key] = groups[key] || []).push(r);
+  }
+  return Object.entries(groups).map(([name, list]) => {
+    const s = calcStats(list);
+    const count = list.length;
+    const deaths = count - s.extractions;
+    const best = list.reduce((b, r) => (r.gross != null && (b === null || r.gross > b.gross) ? r : b), null);
+    return {
+      name, count,
+      extracted: s.extractions, deaths,
+      extrRate: count ? (s.extractions / count) * 100 : 0,
+      kills: s.kills,
+      avgKills: count ? s.kills / count : 0,
+      loot: s.loot,
+      avgLoot: s.lootCount ? s.loot / s.lootCount : null,
+      net: s.total,
+      avgNet: count ? s.total / count : 0,
+      bestLoot: best ? best.gross : null,
+      bestDate: best ? best.date : null,
+    };
+  }).sort((a, b) => b.count - a.count);
+};
