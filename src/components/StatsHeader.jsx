@@ -59,7 +59,7 @@ export default function StatsHeader({ saveStatus, lastSaved, avgExtractedValue, 
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
         <span style={{ color: goalMet ? '#6fdb6f' : '#bfe0bf', fontWeight: 'bold' }}>
-          {goalMet ? '🛑 QUOTA MET. LOG OFF.' : `${fmt(Math.round(todayStats.total))} / ${fmt(DAILY_GOAL)} (${goalProgress.toFixed(0)}%)`}
+          {goalMet ? '🎯 GOAL MET! Keep grinding if you have energy.' : `${fmt(Math.round(todayStats.total))} / ${fmt(DAILY_GOAL)} (${goalProgress.toFixed(0)}%)`}
         </span>
         {!goalMet && <span style={{ color: '#6a7a6a' }}>Remaining: {fmt(Math.round(goalRemaining))}</span>}
       </div>

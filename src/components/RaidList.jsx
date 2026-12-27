@@ -35,7 +35,7 @@ export default function RaidList({ raids, count, txCount, raidGroups, raidBalanc
             {open && (
               <ul className="day-raids">
                 {g.sorted.map((r) => {
-                  const extr = isExtracted(r); const big = extr ? (r.gross ?? r.net) : r.net;
+                  const extr = isExtracted(r); const big = r.net;
                   const isFirst = r.id === g.firstId, isLast = r.id === g.lastId;
                   const isSleep = g.sleepIds.has(r.id), isWake = g.wakeIds.has(r.id);
                   const bal = raidBalances.get(r.id) || 0;
@@ -52,7 +52,7 @@ export default function RaidList({ raids, count, txCount, raidGroups, raidBalanc
                         </span>
                         <span className="raid-meta">
                           {r.character} · {mapShort(r.map)} · {r.kills}k · {extr ? 'EXT' : 'DIED'}
-                          {r.gross != null && !r.session ? ` · net ${r.net >= 0 ? '+' : ''}${fmt(r.net)}` : ''}
+                          {r.gross != null && !r.session ? ` · Loot ${fmt(r.gross)}` : ''}
                           {r.gear ? ` · L${fmt(r.gear)}` : ''} · {fmtTime(raidTs(r))}{r.note ? ` · ${r.note}` : ''}
                         </span>
                       </div>
