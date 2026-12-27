@@ -81,7 +81,7 @@ const syncBalance = (newBalK) => {
   };
   const resetAll = () => {
     if (!window.confirm('Clear ALL records, transactions, and reset balance?')) return;
-    setRaids([]); setTransactions([]); setBalance(DEFAULT_BALANCE); setLoadoutCost(DEFAULT_GEAR);
+    setRaids([]); setBalance(DEFAULT_BALANCE); setLoadoutCost(DEFAULT_GEAR);
   };
 
   const todayStart = getTodayStart();
@@ -116,7 +116,7 @@ const syncBalance = (newBalK) => {
   const weekLabel = `Last 7 Days`;
   const avgExtractedValue = allStats.lootCount ? Math.round(allStats.loot / allStats.lootCount) : null;
   const weekAvgLoot = weeklyStats.lootCount ? Math.round(weeklyStats.loot / weeklyStats.lootCount) : null;
-  const raidBalances = useMemo(() => computeRaidBalances(raids, balance), [raids, balance]);
+  const raidBalances = useMemo(() => computeRaidBalances(raids, [], balance), [raids, balance]);
   const ledgerDays = useMemo(() => buildLedgerDays(raids, [], balance), [raids, balance]);
   const raidGroups = useMemo(() => buildRaidGroups(raids, SLEEP_GAP_HOURS), [raids]);
   const operatorStats = useMemo(() => buildOperatorStats(raids), [raids]);
@@ -136,7 +136,7 @@ const insights = useMemo(() => {
   return { ...base, avgDaily };
 }, [raids, balance, avgDaily]);
 
-  return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus,
+  return { raids, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus,
     addRaid, removeRaid, editRaid, saveSession, syncBalance,
     exportBackup, importBackup, resetAll,
     count, todayStats, weeklyStats, allStats, todayCount, todayExtractionRate, todayKd,
