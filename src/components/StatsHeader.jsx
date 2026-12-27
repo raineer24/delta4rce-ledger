@@ -107,25 +107,17 @@ export default function StatsHeader({ saveStatus, lastSaved, avgExtractedValue, 
         Weekly Earnings Statistics <span className="week-range">{weekLabel}</span>
         <button className="quarterly-btn" onClick={onOpenQuarterly}>📅 Quarterly</button>
       </div>
-      <div className="weekly-stats">
-        <div className="ws-stat">
-          <span className="ws-label">Matches</span>
-          <span className="ws-value">{weeklyCount}</span>
-        </div>
-        <div className="ws-stat">
-          <span className="ws-label">Extraction</span>
-          <span className="ws-value">{weeklyExtRate}%</span>
-        </div>
-        <div className="ws-stat">
-          <span className="ws-label">Avg Loot</span>
-          <span className="ws-value">{weekAvgLoot ? fmt(weekAvgLoot) : '—'}</span>
-        </div>
-        <div className="ws-stat">
-          <span className="ws-label">Total Net</span>
-          <span className={`ws-value ${weeklyStats.total >= 0 ? 'gain' : 'loss'}`}>
-            {weeklyStats.total >= 0 ? '+' : ''}{fmt(weeklyStats.total)}
-          </span>
-        </div>
+      <div className="weekly-banner">
+        <div className="weekly-stat"><span className="wlabel">Weekly Gross</span><span className="wvalue gain">{fmtM(weeklyStats.gross)}</span></div>
+        <div className="weekly-divider" />
+        <div className="weekly-stat"><span className="wlabel">Weekly Net</span><span className={`wvalue ${weeklyStats.total >= 0 ? 'gain' : 'loss'}`}>{fmtM(weeklyStats.total)}</span></div>
+        <div className="weekly-divider" />
+        <div className="weekly-stat"><span className="wlabel">Gear Risked</span><span className="wvalue small">{fmt(weeklyStats.gear)}</span></div>
+        <div className="weekly-divider" />
+        <div className="weekly-stat"><span className="wlabel">Avg Loot / Extraction</span><span className="wvalue small gain">{weekAvgLoot != null ? fmt(weekAvgLoot) : '—'}</span></div>
+      </div>
+      <div className="weekly-substats">
+        <span>{weeklyCount} runs · {weeklyExtRate}% ext · {weeklyStats.kills} kills</span>
       </div>
     </div>
   </>);
