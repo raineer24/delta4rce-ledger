@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { OPERATORS, MAPS } from '../lib/constants';
 import { fmt, nowDateStr, nowTimeStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
 
-export default function RaidForm({ balance, allStats, defaultGear, addRaid,
+export default function RaidForm({ balance, allStats, loadoutCost, setLoadoutCost, lastOperator, addRaid,
   onOpenSession, onAddTx, onSync, onOpenLedger, onExport, onImport }) {
   const [inputValue, setInputValue] = useState('');
   const [grossInput, setGrossInput] = useState('');
-  const [gearValue, setGearValue] = useState(String(defaultGear));
   const [kills, setKills] = useState('');
-  const [character, setCharacter] = useState('Nox');
+  const [character, setCharacter] = useState(lastOperator || 'Nox');
   const [map, setMap] = useState('Zero Dam - Easy');
   const [extracted, setExtracted] = useState(true);
   const [raidDate, setRaidDate] = useState(nowDateStr());
@@ -19,21 +18,14 @@ export default function RaidForm({ balance, allStats, defaultGear, addRaid,
     if (isNaN(net)) return;
     const killsNum = parseUnsignedInt(kills) || 0;
     if (killsNum > 999) {
-      if (!window.confirm(`Kills looks wrong (${killsNum}). Click OK to reset to 0, Cancel to abort.`)) return;
+      if (!window.confirm(`Kills looks wrong (${killsNum}). OK = reset to 0, Cancel = abort.`)) return;
       setKills('');
     }
-    if (addRaid({ inputValue, grossInput, gearValue, kills, character, map, extracted, raidDate, raidTime })) {
+    if (addRaid({ inputValue, grossInput, kills, character, map, extracted, raidDate, raidTime })) {
       setInputValue(''); setGrossInput(''); setKills(''); setExtracted(true);
       setRaidDate(nowDateStr()); setRaidTime(nowTimeStr());
+      // keep character + map as-is so consecutive same-operator logging is fast
     }
-  };
-  const autoFill = () => {
-    const net = parseSignedInt(inputValue);
-    if (isNaN(net)) { window.alert('Type the Net first.'); return; }
-    let g;
-    if (extracted) { const loot = parseUnsignedInt(grossInput); if (isNaN(loot)) { window.alert('Type the Extracted Value first (or toggle Died).'); return; } g = loot - net; }
-    else g = -net;
-    setGearValue(String(Math.max(0, g)));
   };
   const onKey = (e) => { if (e.key === 'Enter') add(); };
 
@@ -56,8 +48,6 @@ export default function RaidForm({ balance, allStats, defaultGear, addRaid,
     <div className="input-row">
       <input className="net-input" type="text" inputMode="numeric" value={inputValue} onChange={(e) => setInputValue(e.target.value)} onKeyDown={onKey} placeholder="Net P/L (e.g., 124409)" />
       <input className="loot-input" type="text" inputMode="numeric" value={grossInput} onChange={(e) => setGrossInput(e.target.value)} onKeyDown={onKey} placeholder="Extracted value (e.g., 185014)" disabled={!extracted} />
-      <input className="gear-input" type="text" inputMode="numeric" value={gearValue} onChange={(e) => setGearValue(e.target.value)} onKeyDown={onKey} placeholder="Gear value" />
-      <button className="gear-auto" onClick={autoFill} title="gear = Loot − Net (extracted) or −Net (died)">⚡</button>
       <input className="kills-input" type="text" inputMode="numeric" value={kills} onChange={(e) => setKills(e.target.value.replace(/[^0-9]/g, ''))} onKeyDown={onKey} onWheel={(e) => e.target.blur()} placeholder="Kills" />
       <label className="extract-check"><input type="checkbox" checked={extracted} onChange={(e) => setExtracted(e.target.checked)} /><span>Extracted</span></label>
       <input className="date-input" type="date" value={raidDate} onChange={(e) => setRaidDate(e.target.value)} />
@@ -71,10 +61,15 @@ export default function RaidForm({ balance, allStats, defaultGear, addRaid,
         <option value="Other">➕ Other</option>
       </select>
       <select value={map} onChange={(e) => setMap(e.target.value)}>{MAPS.map((m) => <option key={m}>{m}</option>)}</select>
+      <label className="loadout-ref" title="Reference loadout cost — bump this when the market shifts. New runs stamp this value.">
+        <span className="loadout-label">Loadout ⬡</span>
+        <input type="text" inputMode="numeric" value={loadoutCost}
+          onChange={(e) => setLoadoutCost(parseUnsignedInt(e.target.value) || 0)} />
+      </label>
       <button className="add-btn" onClick={add}>Add Raid</button>
     </div>
     <details className="hint"><summary>ℹ️ How the inputs work</summary>
-      <p><strong>Net</strong> = P/L (stats only, never balance). <strong>Extracted Value</strong> = total loot (drives Avg Extracted). <strong>Gear</strong> = what you brought in — hit <strong>⚡</strong> to auto-fill. <strong>🧮 Log Session</strong> = one bulk entry, correct stats. <strong>⬇ Backup</strong> after every session.</p>
+      <p><strong>Net</strong> = your real in-game P/L (already bakes in gear loss + loot — no need to log gear per raid). <strong>Extracted Value</strong> = total loot (drives Avg Extracted). <strong>Loadout ⬡</strong> = one reference number for ROI; update it when market prices change. <strong>🧮 Log Session</strong> = bulk entry. <strong>⬇ Backup</strong> after every session.</p>
     </details>
   </>);
 }

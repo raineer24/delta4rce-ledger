@@ -881,3 +881,22 @@ details.hint p {
 .char-select { max-width: 170px; }
 optgroup { background: #101810; color: #8fae8f; font-style: normal; }
 option { background: #141c14; }
+
+/* Coach Panel + Loadout ref */
+.insights { margin-top: 24px; }
+.insights h2 { font-size: 1.1rem; margin-bottom: 12px; }
+.ins-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.ins-card { background: #141c14; border: 1px solid #243024; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.ins-k { color: #8fae8f; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.ins-v { font-size: 1.25rem; font-weight: 700; }
+.ins-s { color: #6a7a6a; font-size: 0.72rem; }
+.ins-modes { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.ins-mode { background: #101810; border: 1px solid #2a3a2a; border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; color: #bfe0bf; }
+.ins-bullets { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.ins-b { padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; border-left: 3px solid #444; background: #10140f; }
+.ins-b.good { border-left-color: #6fdb6f; color: #bfe0bf; }
+.ins-b.warn { border-left-color: #e0b040; color: #e8d59a; }
+.ins-b.bad { border-left-color: #e06060; color: #e8b0b0; }
+.loadout-ref { display: flex; align-items: center; gap: 6px; background: #101810; border: 1px solid #2a3a2a; border-radius: 8px; padding: 4px 8px; }
+.loadout-label { color: #8fae8f; font-size: 0.72rem; white-space: nowrap; }
+.loadout-ref input { width: 70px; background: transparent; border: none; color: #e8f0e8; font-size: 0.85rem; }

@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { loadInitial, loadSeed } from '../lib/storage';
 import { STORAGE_KEY, DEFAULT_BALANCE, DEFAULT_GEAR, SLEEP_GAP_HOURS } from '../lib/constants';
 import { getTodayStart, getWeekStart, fmt, nowDateStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
-import { calcStats, computeRaidBalances, buildLedgerDays, buildRaidGroups, buildOperatorStats } from '../lib/stats';
+import { calcStats, computeRaidBalances, buildLedgerDays, buildRaidGroups, buildOperatorStats, buildInsights } from '../lib/stats';
 
 const INITIAL = loadSeed() || loadInitial();
 
@@ -10,27 +10,28 @@ export function useTracker() {
   const [raids, setRaids] = useState(INITIAL.raids || []);
   const [transactions, setTransactions] = useState(INITIAL.transactions || []);
   const [balance, setBalance] = useState(typeof INITIAL.balance === 'number' ? INITIAL.balance : DEFAULT_BALANCE);
-  const [defaultGear, setDefaultGear] = useState(typeof INITIAL.defaultGear === 'number' ? INITIAL.defaultGear : DEFAULT_GEAR);
+  const [loadoutCost, setLoadoutCost] = useState(typeof INITIAL.defaultGear === 'number' ? INITIAL.defaultGear : DEFAULT_GEAR);
+  const [lastOperator, setLastOperator] = useState(INITIAL.lastOperator || (INITIAL.raids && INITIAL.raids[0] && INITIAL.raids[0].character) || 'Nox');
   const [lastSaved, setLastSaved] = useState(null);
   const [saveStatus, setSaveStatus] = useState('idle');
 
   useEffect(() => {
     setSaveStatus('saving');
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ raids, transactions, balance, defaultGear, _at: Date.now() }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ raids, transactions, balance, defaultGear: loadoutCost, lastOperator, _at: Date.now() }));
     setLastSaved(new Date());
     setSaveStatus('saved');
-  }, [raids, transactions, balance, defaultGear]);
+  }, [raids, transactions, balance, loadoutCost, lastOperator]);
 
   const addRaid = (data) => {
     const net = parseSignedInt(data.inputValue);
     if (isNaN(net)) return false;
-    const gear = parseUnsignedInt(data.gearValue) || 0;
+    const gear = loadoutCost;
     const gross = data.extracted ? (parseUnsignedInt(data.grossInput) || null) : null;
     const killsNum = parseUnsignedInt(data.kills) || 0;
     let ts = new Date(`${data.raidDate}T${data.raidTime || '00:00'}`).getTime();
     if (isNaN(ts)) ts = Date.now();
     setRaids((prev) => [{ id: Date.now(), ts, net, gross, gear, kills: killsNum, character: data.character, map: data.map, extracted: data.extracted, date: new Date(ts).toLocaleString() }, ...prev]);
-    setDefaultGear(gear);
+    setLastOperator(data.character);
     return true;
   };
   const removeRaid = (id) => setRaids((prev) => prev.filter((r) => r.id !== id));
@@ -75,7 +76,7 @@ export function useTracker() {
   };
 
   const exportBackup = () => {
-    const blob = new Blob([JSON.stringify({ app: STORAGE_KEY, _at: Date.now(), _atLabel: new Date().toLocaleString(), raids, transactions, balance, defaultGear }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: STORAGE_KEY, _at: Date.now(), _atLabel: new Date().toLocaleString(), raids, transactions, balance, defaultGear: loadoutCost, lastOperator }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `df-tracker-${nowDateStr()}.json`; a.click(); URL.revokeObjectURL(a.href);
   };
   const importBackup = (file) => {
@@ -88,14 +89,15 @@ export function useTracker() {
         setRaids(d.raids);
         setTransactions(Array.isArray(d.transactions) ? d.transactions : []);
         setBalance(typeof d.balance === 'number' ? d.balance : DEFAULT_BALANCE);
-        setDefaultGear(typeof d.defaultGear === 'number' ? d.defaultGear : DEFAULT_GEAR);
+        setLoadoutCost(typeof d.defaultGear === 'number' ? d.defaultGear : DEFAULT_GEAR);
+        setLastOperator(d.lastOperator || (d.raids[0] && d.raids[0].character) || 'Nox');
       } catch { window.alert('Invalid backup file.'); }
     };
     reader.readAsText(file);
   };
   const resetAll = () => {
     if (!window.confirm('Clear ALL records, transactions, and reset balance?')) return;
-    setRaids([]); setTransactions([]); setBalance(DEFAULT_BALANCE); setDefaultGear(DEFAULT_GEAR);
+    setRaids([]); setTransactions([]); setBalance(DEFAULT_BALANCE); setLoadoutCost(DEFAULT_GEAR);
   };
 
   const todayStart = getTodayStart(); const weekStart = getWeekStart();
@@ -115,11 +117,12 @@ export function useTracker() {
   const ledgerDays = useMemo(() => buildLedgerDays(raids, transactions, balance), [raids, transactions, balance]);
   const raidGroups = useMemo(() => buildRaidGroups(raids, SLEEP_GAP_HOURS), [raids]);
   const operatorStats = useMemo(() => buildOperatorStats(raids), [raids]);
+  const insights = useMemo(() => buildInsights(raids, balance), [raids, balance]);
   const txNet = transactions.reduce((s, t) => s + t.amount, 0);
 
-  return { raids, transactions, balance, defaultGear, lastSaved, saveStatus,
+  return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus,
     addRaid, removeRaid, editRaid, saveSession, addTransaction, removeTransaction, syncBalance,
     exportBackup, importBackup, resetAll,
     count, todayStats, weeklyStats, allStats, todayCount, todayExtractionRate, todayKd,
-    weekLabel, avgExtractedValue, weekAvgLoot, raidBalances, ledgerDays, raidGroups, operatorStats, txNet };
+    weekLabel, avgExtractedValue, weekAvgLoot, raidBalances, ledgerDays, raidGroups, operatorStats, insights, txNet };
 }

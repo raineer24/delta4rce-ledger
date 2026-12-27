@@ -97,3 +97,34 @@ export const buildOperatorStats = (raids) => {
     };
   }).sort((a, b) => b.count - a.count);
 };
+
+export const buildInsights = (raids, balance, goal = 5000000) => {
+  const real = raids.filter((r) => !r.session);
+  const count = real.length;
+  const ext = real.filter(isExtracted).length;
+  const extRate = count ? (ext / count) * 100 : 0;
+  const net = real.reduce((s, r) => s + r.net, 0);
+  const avgNet = count ? net / count : 0;
+  const kills = real.reduce((s, r) => s + (r.kills || 0), 0);
+  const deaths = count - ext;
+  const kd = deaths ? kills / deaths : kills;
+  let streak = 0; for (const r of real) { if (isExtracted(r)) streak++; else break; }
+  const hourDeaths = {}, hourRuns = {};
+  for (const r of real) {
+    const h = new Date(r.ts).getHours();
+    hourRuns[h] = (hourRuns[h] || 0) + 1;
+    if (!isExtracted(r)) hourDeaths[h] = (hourDeaths[h] || 0) + 1;
+  }
+  const lateDeaths = real.filter((r) => !isExtracted(r) && new Date(r.ts).getHours() >= 22).length;
+  const modes = {};
+  for (const r of real) {
+    const m = r.map || 'Other';
+    (modes[m] = modes[m] || { n: 0, e: 0, net: 0 });
+    modes[m].n++; if (isExtracted(r)) modes[m].e++; modes[m].net += r.net;
+  }
+  let best = null, worst = null;
+  for (const r of real) { if (!best || r.net > best.net) best = r; if (!worst || r.net < worst.net) worst = r; }
+  const remaining = Math.max(0, goal - balance);
+  const runsToGoal = avgNet > 0 ? Math.ceil(remaining / avgNet) : null;
+  return { count, ext, extRate, net, avgNet, kills, deaths, kd, streak, hourDeaths, hourRuns, lateDeaths, modes, best, worst, remaining, runsToGoal };
+};
