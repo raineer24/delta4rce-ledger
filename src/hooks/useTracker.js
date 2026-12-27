@@ -136,7 +136,21 @@ export function useTracker() {
   const ledgerDays = useMemo(() => buildLedgerDays(raids, transactions, balance), [raids, transactions, balance]);
   const raidGroups = useMemo(() => buildRaidGroups(raids, SLEEP_GAP_HOURS), [raids]);
   const operatorStats = useMemo(() => buildOperatorStats(raids), [raids]);
-  const insights = useMemo(() => buildInsights(raids, balance), [raids, balance]);
+  const LEGACY_RAIDS = 418;
+const LEGACY_DAYS = 25;
+
+const avgDaily = useMemo(() => {
+  const actualRaids = raids.filter((r) => !r.session);
+  const totalRaids = actualRaids.length + LEGACY_RAIDS;
+  const appDays = actualRaids.length > 0 ? Math.max(1, Math.ceil((Math.max(...actualRaids.map((r) => r.ts || new Date(r.date).getTime())) - Math.min(...actualRaids.map((r) => r.ts || new Date(r.date).getTime()))) / 86400000)) : 0;
+  const totalDays = LEGACY_DAYS + appDays;
+  return totalRaids / totalDays;
+}, [raids]);
+
+const insights = useMemo(() => {
+  const base = buildInsights(raids, balance);
+  return { ...base, avgDaily };
+}, [raids, balance, avgDaily]);
   const txNet = transactions.reduce((s, t) => s + t.amount, 0);
 
   return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus,
