@@ -12,15 +12,16 @@ export function useTracker() {
   const [balance, setBalance] = useState(typeof INITIAL.balance === 'number' ? INITIAL.balance : DEFAULT_BALANCE);
   const [loadoutCost, setLoadoutCost] = useState(typeof INITIAL.defaultGear === 'number' ? INITIAL.defaultGear : DEFAULT_GEAR);
   const [lastOperator, setLastOperator] = useState(INITIAL.lastOperator || (INITIAL.raids && INITIAL.raids[0] && INITIAL.raids[0].character) || 'Nox');
+  const [dailyGoal, setDailyGoal] = useState(typeof INITIAL.dailyGoal === 'number' ? INITIAL.dailyGoal : 500000);
   const [lastSaved, setLastSaved] = useState(null);
   const [saveStatus, setSaveStatus] = useState('idle');
 
   useEffect(() => {
     setSaveStatus('saving');
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ raids, transactions, balance, defaultGear: loadoutCost, lastOperator, _at: Date.now() }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ raids, transactions, balance, defaultGear: loadoutCost, lastOperator, dailyGoal, _at: Date.now() }));
     setLastSaved(new Date());
     setSaveStatus('saved');
-  }, [raids, transactions, balance, loadoutCost, lastOperator]);
+  }, [raids, transactions, balance, loadoutCost, lastOperator, dailyGoal]);
 
   const addRaid = (data) => {
     const net = parseSignedInt(data.inputValue);
@@ -76,7 +77,7 @@ export function useTracker() {
   };
 
   const exportBackup = () => {
-    const blob = new Blob([JSON.stringify({ app: STORAGE_KEY, _at: Date.now(), _atLabel: new Date().toLocaleString(), raids, transactions, balance, defaultGear: loadoutCost, lastOperator }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: STORAGE_KEY, _at: Date.now(), _atLabel: new Date().toLocaleString(), raids, transactions, balance, defaultGear: loadoutCost, lastOperator, dailyGoal }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `df-tracker-${nowDateStr()}.json`; a.click(); URL.revokeObjectURL(a.href);
   };
   const importBackup = (file) => {
@@ -91,13 +92,14 @@ export function useTracker() {
         setBalance(typeof d.balance === 'number' ? d.balance : DEFAULT_BALANCE);
         setLoadoutCost(typeof d.defaultGear === 'number' ? d.defaultGear : DEFAULT_GEAR);
         setLastOperator(d.lastOperator || (d.raids[0] && d.raids[0].character) || 'Nox');
+        setDailyGoal(typeof d.dailyGoal === 'number' ? d.dailyGoal : 500000);
       } catch { window.alert('Invalid backup file.'); }
     };
     reader.readAsText(file);
   };
   const resetAll = () => {
     if (!window.confirm('Clear ALL records, transactions, and reset balance?')) return;
-    setRaids([]); setTransactions([]); setBalance(DEFAULT_BALANCE); setLoadoutCost(DEFAULT_GEAR);
+    setRaids([]); setTransactions([]); setBalance(DEFAULT_BALANCE); setLoadoutCost(DEFAULT_GEAR); setDailyGoal(500000);
   };
 
   const todayStart = getTodayStart(); const weekStart = getWeekStart();
@@ -120,7 +122,7 @@ export function useTracker() {
   const insights = useMemo(() => buildInsights(raids, balance), [raids, balance]);
   const txNet = transactions.reduce((s, t) => s + t.amount, 0);
 
-  return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus,
+  return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, dailyGoal, setDailyGoal, lastSaved, saveStatus,
     addRaid, removeRaid, editRaid, saveSession, addTransaction, removeTransaction, syncBalance,
     exportBackup, importBackup, resetAll,
     count, todayStats, weeklyStats, allStats, todayCount, todayExtractionRate, todayKd,
