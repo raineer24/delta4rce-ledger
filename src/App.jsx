@@ -4,7 +4,6 @@ import { useTracker } from './hooks/useTracker';
 import { useEscapeClose } from './hooks/useEscapeClose';
 import StatsHeader from './components/StatsHeader';
 import RaidForm from './components/RaidForm';
-import TransactionList from './components/TransactionList';
 import RaidList from './components/RaidList';
 import SessionModal from './components/SessionModal';
 import LedgerModal from './components/LedgerModal';
@@ -20,14 +19,6 @@ export default function App() {
   const closeAll = useCallback(() => { setShowSession(false); setShowLedger(false); setShowQuarterly(false); }, []);
   useEscapeClose(closeAll);
 
-  const addTx = () => {
-    const type = window.prompt('What was this?\n(e.g. Pharmacy/Craft OE2, Blacksite Upgrade, Armor Repair, Gear Purchase, Market Sale)', 'Pharmacy / Craft');
-    if (!type) return;
-    const isCost = window.confirm('Is this a COST (alloys leaving your balance)?\n\nOK = Expense (−)\nCancel = Income (+)');
-    const amountStr = window.prompt('Amount (just the number, e.g. 10027):', '');
-    if (amountStr === null) return;
-    t.addTransaction(type.trim(), amountStr, isCost);
-  };
   const sync = () => {
     const v = window.prompt('Current in-game balance (K, e.g., 15340):', String(Math.round(t.balance / 1000)));
     if (v === null) return;
@@ -40,11 +31,10 @@ export default function App() {
       <p className="sub">Track Zero Dam net earnings in Tekniq Alloys</p>
       <StatsHeader {...t} onOpenQuarterly={() => setShowQuarterly(true)} />
       <RaidForm balance={t.balance} allStats={t.allStats} loadoutCost={t.loadoutCost} setLoadoutCost={t.setLoadoutCost} lastOperator={t.lastOperator} addRaid={t.addRaid}
-        onOpenSession={() => setShowSession(true)} onAddTx={addTx} onSync={sync}
+        onOpenSession={() => setShowSession(true)} onSync={sync}
         onOpenLedger={() => setShowLedger(true)} onExport={t.exportBackup} onImport={t.importBackup} />
       <Insights insights={t.insights} balance={t.balance} />
-      <TransactionList transactions={t.transactions} txNet={t.txNet} onRemove={t.removeTransaction} />
-      <RaidList raids={t.raids} count={t.count} txCount={t.transactions.length} raidGroups={t.raidGroups}
+      <RaidList raids={t.raids} count={t.count} raidGroups={t.raidGroups}
         raidBalances={t.raidBalances} onRemove={t.removeRaid} onEdit={t.editRaid} onReset={t.resetAll} />
       <OperatorStats stats={t.operatorStats} />
       {showSession && <SessionModal balance={t.balance} onClose={() => setShowSession(false)} onSave={t.saveSession} />}

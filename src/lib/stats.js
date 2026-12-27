@@ -11,7 +11,7 @@ export const calcStats = (list) =>
     return acc;
   }, { total: 0, gross: 0, profit: 0, loss: 0, wins: 0, losses: 0, kills: 0, extractions: 0, gear: 0, loot: 0, lootCount: 0 });
 
-export const computeRaidBalances = (raids, transactions, balance) => {
+export const computeRaidBalances = (raids, transactions = [], balance) => {
   const events = [
     ...raids.map((r) => ({ ts: r.ts, net: r.net, isRaid: true, raidId: r.id })),
     ...transactions.map((t) => ({ ts: t.ts, net: t.amount, isRaid: false })),
@@ -22,7 +22,7 @@ export const computeRaidBalances = (raids, transactions, balance) => {
   return map;
 };
 
-export const buildLedgerDays = (raids, transactions, balance) => {
+export const buildLedgerDays = (raids, transactions = [], balance) => {
   const events = [
     ...raids.map((r) => ({ kind: 'raid', ts: r.ts, net: r.net, label: r.map,
       sub: r.session ? `${r.kills} kills · Session${r.note ? ' · ' + r.note : ''}`

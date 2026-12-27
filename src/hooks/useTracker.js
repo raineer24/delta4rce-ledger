@@ -8,7 +8,6 @@ const INITIAL = loadSeed() || loadInitial();
 
 export function useTracker() {
   const [raids, setRaids] = useState(INITIAL.raids || []);
-  const [transactions, setTransactions] = useState(INITIAL.transactions || []);
   const [balance, setBalance] = useState(typeof INITIAL.balance === 'number' ? INITIAL.balance : DEFAULT_BALANCE);
   const [loadoutCost, setLoadoutCost] = useState(typeof INITIAL.defaultGear === 'number' ? INITIAL.defaultGear : DEFAULT_GEAR);
   const [lastOperator, setLastOperator] = useState(INITIAL.lastOperator || (INITIAL.raids && INITIAL.raids[0] && INITIAL.raids[0].character) || 'Nox');
@@ -17,15 +16,15 @@ export function useTracker() {
 
   useEffect(() => {
     setSaveStatus('saving');
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ raids, transactions, balance, defaultGear: loadoutCost, lastOperator, _at: Date.now() }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ raids, balance, defaultGear: loadoutCost, lastOperator, _at: Date.now() }));
     setLastSaved(new Date());
     setSaveStatus('saved');
-  }, [raids, transactions, balance, loadoutCost, lastOperator]);
+  }, [raids, balance, loadoutCost, lastOperator]);
 
   const addRaid = (data) => {
     const net = parseSignedInt(data.inputValue);
     if (isNaN(net)) return false;
-    const gear = loadoutCost;
+    const gear = 0;
     const gross = data.extracted ? (parseUnsignedInt(data.grossInput) || null) : null;
     const killsNum = parseUnsignedInt(data.kills) || 0;
     let ts = new Date(`${data.raidDate}T${data.raidTime || '00:00'}`).getTime();
@@ -52,31 +51,16 @@ export function useTracker() {
     return true;
   };
 
-  const addTransaction = (type, amountStr, isCost) => {
-    let amount = parseSignedInt(amountStr);
-    if (isNaN(amount)) return false;
-    amount = isCost ? -Math.abs(amount) : Math.abs(amount);
-    setTransactions((prev) => [{ id: Date.now(), ts: Date.now(), type, amount, date: new Date().toLocaleString() }, ...prev]);
-    setBalance((b) => b + amount);
-    return true;
-  };
-  const removeTransaction = (id) => {
-    const tx = transactions.find((t) => t.id === id);
-    if (!tx) return;
-    setTransactions((prev) => prev.filter((t) => t.id !== id));
-    setBalance((b) => b - tx.amount);
-  };
-  const syncBalance = (newBalK) => {
+const syncBalance = (newBalK) => {
     const k = parseUnsignedInt(newBalK);
     if (isNaN(k)) return;
     const newBal = k * 1000; const delta = newBal - balance;
     if (delta === 0) return;
-    setTransactions((prev) => [{ id: Date.now(), ts: Date.now(), type: 'Sync ⬡', amount: delta, date: new Date().toLocaleString() }, ...prev]);
     setBalance(newBal);
   };
 
   const exportBackup = () => {
-    const blob = new Blob([JSON.stringify({ app: STORAGE_KEY, _at: Date.now(), _atLabel: new Date().toLocaleString(), raids, transactions, balance, defaultGear: loadoutCost, lastOperator }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ app: STORAGE_KEY, _at: Date.now(), _atLabel: new Date().toLocaleString(), raids, balance, defaultGear: loadoutCost, lastOperator }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `df-tracker-${nowDateStr()}.json`; a.click(); URL.revokeObjectURL(a.href);
   };
   const importBackup = (file) => {
@@ -87,7 +71,6 @@ export function useTracker() {
         if (!Array.isArray(d.raids)) throw new Error('bad');
         if (!window.confirm(`Restore ${d.raids.length} raids · balance ${fmt(d.balance)}?\n\nThis OVERWRITES current data.`)) return;
         setRaids(d.raids);
-        setTransactions(Array.isArray(d.transactions) ? d.transactions : []);
         setBalance(typeof d.balance === 'number' ? d.balance : DEFAULT_BALANCE);
         setLoadoutCost(typeof d.defaultGear === 'number' ? d.defaultGear : DEFAULT_GEAR);
         setLastOperator(d.lastOperator || (d.raids[0] && d.raids[0].character) || 'Nox');
@@ -96,8 +79,8 @@ export function useTracker() {
     reader.readAsText(file);
   };
   const resetAll = () => {
-    if (!window.confirm('Clear ALL records, transactions, and reset balance?')) return;
-    setRaids([]); setTransactions([]); setBalance(DEFAULT_BALANCE); setLoadoutCost(DEFAULT_GEAR);
+    if (!window.confirm('Clear ALL records and reset balance?')) return;
+    setRaids([]); setBalance(DEFAULT_BALANCE); setLoadoutCost(DEFAULT_GEAR);
   };
 
   const todayStart = getTodayStart();
@@ -132,17 +115,30 @@ export function useTracker() {
   const weekLabel = `Last 7 Days`;
   const avgExtractedValue = allStats.lootCount ? Math.round(allStats.loot / allStats.lootCount) : null;
   const weekAvgLoot = weeklyStats.lootCount ? Math.round(weeklyStats.loot / weeklyStats.lootCount) : null;
-  const raidBalances = useMemo(() => computeRaidBalances(raids, transactions, balance), [raids, transactions, balance]);
-  const ledgerDays = useMemo(() => buildLedgerDays(raids, transactions, balance), [raids, transactions, balance]);
+  const raidBalances = useMemo(() => computeRaidBalances(raids, [], balance), [raids, balance]);
+  const ledgerDays = useMemo(() => buildLedgerDays(raids, [], balance), [raids, balance]);
   const raidGroups = useMemo(() => buildRaidGroups(raids, SLEEP_GAP_HOURS), [raids]);
   const operatorStats = useMemo(() => buildOperatorStats(raids), [raids]);
-  const insights = useMemo(() => buildInsights(raids, balance), [raids, balance]);
-  const txNet = transactions.reduce((s, t) => s + t.amount, 0);
+  const LEGACY_RAIDS = 418;
+const LEGACY_DAYS = 25;
 
-  return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus,
-    addRaid, removeRaid, editRaid, saveSession, addTransaction, removeTransaction, syncBalance,
+const avgDaily = useMemo(() => {
+  const actualRaids = raids.filter((r) => !r.session);
+  const totalRaids = actualRaids.length + LEGACY_RAIDS;
+  const appDays = actualRaids.length > 0 ? Math.max(1, Math.ceil((Math.max(...actualRaids.map((r) => r.ts || new Date(r.date).getTime())) - Math.min(...actualRaids.map((r) => r.ts || new Date(r.date).getTime()))) / 86400000)) : 0;
+  const totalDays = LEGACY_DAYS + appDays;
+  return totalRaids / totalDays;
+}, [raids]);
+
+const insights = useMemo(() => {
+  const base = buildInsights(raids, balance);
+  return { ...base, avgDaily };
+}, [raids, balance, avgDaily]);
+
+  return { raids, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus,
+    addRaid, removeRaid, editRaid, saveSession, syncBalance,
     exportBackup, importBackup, resetAll,
     count, todayStats, weeklyStats, allStats, todayCount, todayExtractionRate, todayKd,
     yesterdayStats, dayBeforeStats, yesterdayCount, dayBeforeCount, yesterdayExtRate, dayBeforeExtRate,
-    weeklyCount, weeklyExtRate, weekLabel, avgExtractedValue, weekAvgLoot, raidBalances, ledgerDays, raidGroups, operatorStats, insights, txNet };
+    weeklyCount, weeklyExtRate, weekLabel, avgExtractedValue, weekAvgLoot, raidBalances, ledgerDays, raidGroups, operatorStats, insights };
 }
