@@ -56,7 +56,6 @@ const syncBalance = (newBalK) => {
     if (isNaN(k)) return;
     const newBal = k * 1000; const delta = newBal - balance;
     if (delta === 0) return;
-    setTransactions((prev) => [{ id: Date.now(), ts: Date.now(), type: 'Sync ⬡', amount: delta, date: new Date().toLocaleString() }, ...prev]);
     setBalance(newBal);
   };
 
@@ -80,7 +79,7 @@ const syncBalance = (newBalK) => {
     reader.readAsText(file);
   };
   const resetAll = () => {
-    if (!window.confirm('Clear ALL records, transactions, and reset balance?')) return;
+    if (!window.confirm('Clear ALL records and reset balance?')) return;
     setRaids([]); setBalance(DEFAULT_BALANCE); setLoadoutCost(DEFAULT_GEAR);
   };
 
