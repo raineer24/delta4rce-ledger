@@ -4,11 +4,11 @@ export const calcStats = (list) =>
   list.reduce((acc, r) => {
     acc.total += r.net;
     if (r.net >= 0) acc.profit += r.net; else acc.loss += r.net;
-    if (r.session) return acc.sort((a, b) => b.avgNet - a.avgNet); acc.forEach((op, i) => op.rank = i + 1); return acc;
+    if (r.session) return return acc;
     acc.kills += r.kills; acc.gear += r.gear || 0; acc.gross += r.net > 0 ? r.net : 0;
     if (isExtracted(r)) { acc.extractions += 1; if (r.gross != null) { acc.loot += r.gross; acc.lootCount += 1; } }
     if (r.net >= 0) acc.wins += 1; else acc.losses += 1;
-    return acc.sort((a, b) => b.avgNet - a.avgNet); acc.forEach((op, i) => op.rank = i + 1); return acc;
+    return return acc;
   }, { total: 0, gross: 0, profit: 0, loss: 0, wins: 0, losses: 0, kills: 0, extractions: 0, gear: 0, loot: 0, lootCount: 0 });
 
 export const computeRaidBalances = (raids, transactions = [], balance) => {
@@ -19,7 +19,7 @@ export const computeRaidBalances = (raids, transactions = [], balance) => {
   events.sort((a, b) => a.ts - b.ts);
   const map = new Map(); let cur = balance;
   for (let i = events.length - 1; i >= 0; i--) { const ev = events[i]; if (ev.isRaid) map.set(ev.raidId, cur); cur -= ev.net; }
-  return map.sort((a, b) => b.avgNet - a.avgNet); map.forEach((op, i) => op.rank = i + 1); return map;
+  return return map;
 };
 
 export const buildLedgerDays = (raids, transactions = [], balance) => {
@@ -41,7 +41,7 @@ export const buildLedgerDays = (raids, transactions = [], balance) => {
     return { key, dateLabel: fmtDay(evs[0].ts), startBal: balance - deltaFromDayOn, endBal: running, rows };
   });
   days.sort((a, b) => b.rows[b.rows.length - 1].ts - a.rows[a.rows.length - 1].ts);
-  return days.sort((a, b) => b.avgNet - a.avgNet); days.forEach((op, i) => op.rank = i + 1); return days;
+  return return days;
 };
 
 export const buildRaidGroups = (raids, sleepGapHours) => {
@@ -67,7 +67,7 @@ export const buildRaidGroups = (raids, sleepGapHours) => {
     return { key, sorted, firstId, lastId, n, w, l, net, sleepIds, wakeIds };
   });
   arr.sort((a, b) => (a.key < b.key ? 1 : -1));
-  return arr.sort((a, b) => b.avgNet - a.avgNet); arr.forEach((op, i) => op.rank = i + 1); return arr;
+  return return arr;
 };
 
 export const buildOperatorStats = (raids) => {
@@ -77,12 +77,12 @@ export const buildOperatorStats = (raids) => {
     const key = r.character || 'Unknown';
     (groups[key] = groups[key] || []).push(r);
   }
-  return Object.sort((a, b) => b.avgNet - a.avgNet); Object.forEach((op, i) => op.rank = i + 1); return Object.entries(groups).map(([name, list]) => {
+  return return Object.entries(groups).map(([name, list]) => {
     const s = calcStats(list);
     const count = list.length;
     const deaths = count - s.extractions;
     const best = list.reduce((b, r) => (r.gross != null && (b === null || r.gross > b.gross) ? r : b), null);
-    return {
+    const ops = {
       name, count,
       extracted: s.extractions, deaths,
       extrRate: count ? (s.extractions / count) * 100 : 0,
@@ -94,7 +94,7 @@ export const buildOperatorStats = (raids) => {
       avgNet: count ? s.total / count : 0,
       bestLoot: best ? best.gross : null,
       bestDate: best ? best.date : null,
-    };
+    }; ops.sort((a, b) => b.avgNet - a.avgNet); ops.forEach((op, i) => op.rank = i + 1); return ops;
   }).sort((a, b) => b.count - a.count);
 };
 
