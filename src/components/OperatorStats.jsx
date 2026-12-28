@@ -22,8 +22,8 @@ const BEST = [
 ];
 
 export default function OperatorStats({ stats }) {
-  const [sortKey, setSortKey] = useState('avgLoot');
-  const [asc, setAsc] = useState(false);
+  const [sortKey, setSortKey] = useState('rank');
+  const [asc, setAsc] = useState(true);
   if (!stats.length) return null;
 
   const sorted = [...stats].sort((a, b) => {
