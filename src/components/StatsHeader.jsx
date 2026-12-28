@@ -15,6 +15,7 @@ export default function StatsHeader({ saveStatus, lastSaved, avgExtractedValue, 
   const yesterdayLosses = yesterdayCount - yesterdayWins;
   const dayBeforeWins = dayBeforeStats.extractions;
   const dayBeforeLosses = dayBeforeCount - dayBeforeWins;
+  const dayLabel = (offset) => { const d = new Date(); d.setDate(d.getDate() - offset); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); };
 
   return (<>
     <div className="save-bar">
@@ -28,7 +29,7 @@ export default function StatsHeader({ saveStatus, lastSaved, avgExtractedValue, 
       <span className="ts-note">{allStats.lootCount ? `from ${allStats.lootCount} logged loot value${allStats.lootCount > 1 ? 's' : ''}` : 'enter Extracted Value on raids to track'}</span>
     </div>
     <div className="combat-status">
-      <div className="cs-header"><span className="cs-title">Today's Combat Status</span></div>
+      <div className="cs-header"><span className="cs-title">Today's Combat Status</span><span className="day-date">{dayLabel(0)}</span></div>
       <div className="cs-earnings">
         <span className="cs-earn-label">Earnings</span>
         <span className={`cs-earn-value ${todayStats.total >= 0 ? 'gain' : 'loss'}`}>{todayStats.total >= 0 ? '+' : ''}{fmt(todayStats.total)}</span>
@@ -67,7 +68,7 @@ export default function StatsHeader({ saveStatus, lastSaved, avgExtractedValue, 
 
     <div className="recent-days">
       <div className="day-card">
-        <span className="day-label">Yesterday</span>
+        <span className="day-label">Yesterday <span className="day-date">{dayLabel(1)}</span></span>
         <span className={`day-net ${yesterdayStats.total >= 0 ? 'gain' : 'loss'}`}>
           {yesterdayStats.total >= 0 ? '+' : ''}{fmt(yesterdayStats.total)}
         </span>
@@ -84,7 +85,7 @@ export default function StatsHeader({ saveStatus, lastSaved, avgExtractedValue, 
         <span className="day-matches">{yesterdayCount} matches</span>
       </div>
       <div className="day-card">
-        <span className="day-label">Day Before</span>
+        <span className="day-label">Day Before <span className="day-date">{dayLabel(2)}</span></span>
         <span className={`day-net ${dayBeforeStats.total >= 0 ? 'gain' : 'loss'}`}>
           {dayBeforeStats.total >= 0 ? '+' : ''}{fmt(dayBeforeStats.total)}
         </span>

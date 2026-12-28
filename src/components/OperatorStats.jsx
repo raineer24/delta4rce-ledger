@@ -71,11 +71,11 @@ export default function OperatorStats({ stats }) {
           {sorted.map((r) => {
             const meta = OPERATOR_META[r.name];
             return (
-              <tr key={r.name}>
+              <tr key={r.rank || r.name}>
                 <td className="op-name">
                   <span className="op-icon">{meta?.icon || '❓'}</span>
                   <div>
-                    <strong>{r.name}</strong>
+                    <strong>{(r.rank === 1 ? '🥇 ' : r.rank === 2 ? '🥈 ' : r.rank === 3 ? '🥉 ' : '')}{r.name}</strong>
                     <small className="op-cls">{meta ? `${meta.cls} · ${meta.ability}` : 'Custom'}</small>
                   </div>
                 </td>

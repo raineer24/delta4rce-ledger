@@ -77,12 +77,12 @@ export const buildOperatorStats = (raids) => {
     const key = r.character || 'Unknown';
     (groups[key] = groups[key] || []).push(r);
   }
-  return Object.entries(groups).map(([name, list]) => {
+  const opsList = Object.entries(groups).map(([name, list]) => {
     const s = calcStats(list);
     const count = list.length;
     const deaths = count - s.extractions;
     const best = list.reduce((b, r) => (r.gross != null && (b === null || r.gross > b.gross) ? r : b), null);
-    return {
+    const ops = {
       name, count,
       extracted: s.extractions, deaths,
       extrRate: count ? (s.extractions / count) * 100 : 0,
@@ -94,8 +94,8 @@ export const buildOperatorStats = (raids) => {
       avgNet: count ? s.total / count : 0,
       bestLoot: best ? best.gross : null,
       bestDate: best ? best.date : null,
-    };
-  }).sort((a, b) => b.count - a.count);
+    }; return ops;
+  }); opsList.sort((a, b) => b.avgNet - a.avgNet); opsList.forEach((op, i) => op.rank = i + 1); return opsList;
 };
 
 export const buildInsights = (raids, balance, goal = 5000000) => {
