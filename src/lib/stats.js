@@ -17,11 +17,6 @@ export const computeRaidBalances = (raids, transactions = [], balance) => {
     ...transactions.map((t) => ({ ts: t.ts, net: t.amount, isRaid: false })),
   ];
   events.sort((a, b) => a.ts - b.ts);
-  const wakeIdsGlobal = new Set();
-  for (let i = 1; i < events.length; i++) {
-    const gap = (events[i].ts - events[i - 1].ts) / (1000 * 60 * 60);
-    if (gap >= 24) wakeIdsGlobal.add(events[i].id);
-  }
   const map = new Map(); let cur = balance;
   for (let i = events.length - 1; i >= 0; i--) { const ev = events[i]; if (ev.isRaid) map.set(ev.raidId, cur); cur -= ev.net; }
   return map;
@@ -36,6 +31,11 @@ export const buildLedgerDays = (raids, transactions = [], balance) => {
     ...transactions.map((t) => ({ kind: 'tx', ts: t.ts, net: t.amount, label: t.type, sub: t.date, id: 't' + t.id })),
   ];
   events.sort((a, b) => a.ts - b.ts);
+  const wakeIdsGlobal = new Set();
+  for (let i = 1; i < events.length; i++) {
+    const gap = (events[i].ts - events[i - 1].ts) / (1000 * 60 * 60);
+    if (gap >= 24) wakeIdsGlobal.add(events[i].id);
+  }
   const byDay = {};
   for (const e of events) { const key = new Date(e.ts).toDateString(); (byDay[key] = byDay[key] || []).push(e); }
   const days = Object.entries(byDay).map(([key, evs]) => {
