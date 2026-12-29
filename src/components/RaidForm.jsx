@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { OPERATORS, MAPS } from '../lib/constants';
-import { fmt, nowDateStr, nowTimeStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
+import { fmt, fmtTime, nowDateStr, nowTimeStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
 
-export default function RaidForm({ balance, allStats, loadoutCost, setLoadoutCost, lastOperator, addRaid,
+export default function RaidForm({ balance, lastSaved, allStats, loadoutCost, setLoadoutCost, lastOperator, addRaid,
   onOpenSession, onAddTx, onSync, onOpenLedger, onExport, onImport }) {
   const [inputValue, setInputValue] = useState('');
   const [grossInput, setGrossInput] = useState('');
@@ -31,7 +31,7 @@ export default function RaidForm({ balance, allStats, loadoutCost, setLoadoutCos
 
   return (<>
     <div className="balance-bar">
-      <div><span className="label">Current Balance</span><span className="balance">{fmt(Math.round(balance / 1000))}K ⬡</span></div>
+      <div className="balance-main"><span className="label">Current Balance</span><span className="balance">{fmt(Math.round(balance / 1000))}K ⬡</span>{lastSaved && (<span style={{ display: "block", fontSize: "0.65rem", color: "#6a7a6a", marginTop: "2px", letterSpacing: "0.05em", textTransform: "uppercase" }}>as of {fmtTime(lastSaved.getTime())}</span>)}</div>
       <div><span className="label">All-Time Net</span><span className={allStats.total >= 0 ? 'gain' : 'loss'}>{allStats.total >= 0 ? '+' : ''}{fmt(allStats.total)}</span></div>
       <div className="balance-actions">
         <button className="session-btn" onClick={onOpenSession}>🧮 Log Session</button>

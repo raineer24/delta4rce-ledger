@@ -22,11 +22,6 @@ export default function StatsHeader({ saveStatus, lastSaved, avgExtractedValue, 
       <span className="save-text">{statusLabel}</span>
       {lastSaved && <span className="save-time">Last saved: {fmtTime(lastSaved.getTime())}</span>}
     </div>
-    <div className="top-stats">
-      <span className="ts-label">Avg Extracted Value · All Raids</span>
-      <span className="ts-value gain">{avgExtractedValue != null ? fmt(avgExtractedValue) : '—'}</span>
-      <span className="ts-note">{allStats.lootCount ? `from ${allStats.lootCount} logged loot value${allStats.lootCount > 1 ? 's' : ''}` : 'enter Extracted Value on raids to track'}</span>
-    </div>
     <div className="combat-status">
       <div className="cs-header"><span className="cs-title">Today's Combat Status</span></div>
       <div className="cs-earnings">
