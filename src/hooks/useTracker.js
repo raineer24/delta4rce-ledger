@@ -14,6 +14,7 @@ export function useTracker() {
   const [lastOperator, setLastOperator] = useState(INITIAL.lastOperator || (INITIAL.raids && INITIAL.raids[0] && INITIAL.raids[0].character) || 'Nox');
   const [lastSaved, setLastSaved] = useState(null);
   const [saveStatus, setSaveStatus] = useState('idle');
+  const [lastBalanceSet, setLastBalanceSet] = useState(null);
 
   useEffect(() => {
     setSaveStatus('saving');
@@ -21,6 +22,7 @@ export function useTracker() {
     setLastSaved(new Date());
     setSaveStatus('saved');
   }, [raids, transactions, balance, loadoutCost, lastOperator]);
+  useEffect(() => { setLastBalanceSet(new Date()); }, [balance]);
 
   const addRaid = (data) => {
     const net = parseSignedInt(data.inputValue);
