@@ -13,6 +13,10 @@ export default function RaidForm({ balance, lastBalanceSet, allStats, loadoutCos
   const [raidDate, setRaidDate] = useState(nowDateStr());
   const [raidTime, setRaidTime] = useState(nowTimeStr());
 
+  // ✅ NEW: Confirmation modal state
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [pendingRaid, setPendingRaid] = useState(null);
+
   const add = () => {
     const net = parseSignedInt(inputValue);
     if (isNaN(net)) return;
@@ -21,12 +25,29 @@ export default function RaidForm({ balance, lastBalanceSet, allStats, loadoutCos
       if (!window.confirm(`Kills looks wrong (${killsNum}). OK = reset to 0, Cancel = abort.`)) return;
       setKills('');
     }
-    if (addRaid({ inputValue, grossInput, kills, character, map, extracted, raidDate, raidTime })) {
+    
+    // ✅ NEW: Set pending raid and show modal instead of adding immediately
+    setPendingRaid({ inputValue, grossInput, kills, character, map, extracted, raidDate, raidTime });
+    setShowConfirm(true);
+  };
+
+  // ✅ NEW: Confirm and actually add the raid
+  const confirmAdd = () => {
+    if (!pendingRaid) return;
+    if (addRaid(pendingRaid)) {
       setInputValue(''); setGrossInput(''); setKills(''); setExtracted(true);
       setRaidDate(nowDateStr()); setRaidTime(nowTimeStr());
-      // keep character + map as-is so consecutive same-operator logging is fast
     }
+    setShowConfirm(false);
+    setPendingRaid(null);
   };
+
+  // ✅ NEW: Cancel the modal
+  const cancelAdd = () => {
+    setShowConfirm(false);
+    setPendingRaid(null);
+  };
+
   const onKey = (e) => { if (e.key === 'Enter') add(); };
 
   return (<>
@@ -69,5 +90,42 @@ export default function RaidForm({ balance, lastBalanceSet, allStats, loadoutCos
     <details className="hint"><summary>ℹ️ How the inputs work</summary>
       <p><strong>Net</strong> = your real in-game P/L (already bakes in gear loss + loot — no need to log gear per raid). <strong>Extracted Value</strong> = total loot (drives Avg Extracted). <strong>Loadout ⬡</strong> = one reference number for ROI; update it when market prices change. <strong>🧮 Log Session</strong> = bulk entry. <strong>⬇ Backup</strong> after every session.</p>
     </details>
+
+    {/* ✅ NEW: Confirmation Modal UI */}
+    {showConfirm && pendingRaid && (
+      <div style={{
+        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+        backgroundColor: 'rgba(0, 0, 0, 0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        zIndex: 9999, backdropFilter: 'blur(2px)'
+      }} onClick={cancelAdd}>
+        <div style={{
+          backgroundColor: '#1e1e1e', color: '#e0e0e0', padding: '24px', borderRadius: '8px',
+          minWidth: '320px', maxWidth: '90vw', boxShadow: '0 8px 32px rgba(0,0,0,0.6)', border: '1px solid #333'
+        }} onClick={(e) => e.stopPropagation()}>
+          <h3 style={{ marginTop: 0, marginBottom: '16px', color: '#fff', fontSize: '1.1rem' }}>Confirm Raid Entry</h3>
+          <div style={{ marginBottom: '20px', lineHeight: '1.6', fontSize: '0.95rem' }}>
+            <p style={{ margin: '4px 0' }}><strong>Operator:</strong> {pendingRaid.character}</p>
+            <p style={{ margin: '4px 0' }}><strong>Map:</strong> {pendingRaid.map}</p>
+            <p style={{ margin: '4px 0' }}><strong>Net P/L:</strong> <span style={{ color: parseSignedInt(pendingRaid.inputValue) >= 0 ? '#4ade80' : '#f87171', fontWeight: 'bold' }}>{fmt(parseSignedInt(pendingRaid.inputValue))}</span></p>
+            <p style={{ margin: '4px 0' }}><strong>Kills:</strong> {pendingRaid.kills || 0}</p>
+            <p style={{ margin: '4px 0' }}><strong>Extracted:</strong> {pendingRaid.extracted ? 'Yes' : 'No'}</p>
+          </div>
+          <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+            <button 
+              onClick={cancelAdd}
+              style={{ padding: '8px 16px', borderRadius: '4px', border: '1px solid #555', backgroundColor: 'transparent', color: '#ccc', cursor: 'pointer', fontSize: '0.9rem' }}
+            >
+              Cancel
+            </button>
+            <button 
+              onClick={confirmAdd}
+              style={{ padding: '8px 16px', borderRadius: '4px', border: 'none', backgroundColor: '#22c55e', color: '#fff', fontWeight: 'bold', cursor: 'pointer', fontSize: '0.9rem' }}
+            >
+              Confirm Add
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
   </>);
 }
