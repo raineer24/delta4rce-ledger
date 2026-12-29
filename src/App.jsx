@@ -35,7 +35,6 @@ export default function App() {
       <RaidList raids={t.raids} count={t.count} txCount={t.transactions.length} raidGroups={t.raidGroups}
         raidBalances={t.raidBalances} onRemove={t.removeRaid} onEdit={t.editRaid} onReset={t.resetAll} />
       <OperatorStats stats={t.operatorStats} />
-      {showSession && <SessionModal balance={t.balance} onClose={() => setShowSession(false)} onSave={t.saveSession} />}
       {showLedger && <LedgerModal ledgerDays={t.ledgerDays} onClose={() => setShowLedger(false)} />}
       {showQuarterly && <QuarterlyModal raids={t.raids} onClose={() => setShowQuarterly(false)} />}
     </div>
