@@ -14,15 +14,14 @@ export function useTracker() {
   const [lastOperator, setLastOperator] = useState(INITIAL.lastOperator || (INITIAL.raids && INITIAL.raids[0] && INITIAL.raids[0].character) || 'Nox');
   const [lastSaved, setLastSaved] = useState(null);
   const [saveStatus, setSaveStatus] = useState('idle');
-  const [lastBalanceSet, setLastBalanceSet] = useState(null);
+  const [lastBalanceSet, setLastBalanceSet] = useState(INITIAL.lastBalanceSet ? new Date(INITIAL.lastBalanceSet) : null);
 
   useEffect(() => {
     setSaveStatus('saving');
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ raids, transactions, balance, defaultGear: loadoutCost, lastOperator, _at: Date.now() }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ raids, transactions, balance, defaultGear: loadoutCost, lastOperator, lastBalanceSet: lastBalanceSet ? lastBalanceSet.getTime() : null, _at: Date.now() }));
     setLastSaved(new Date());
     setSaveStatus('saved');
   }, [raids, transactions, balance, loadoutCost, lastOperator]);
-  useEffect(() => { setLastBalanceSet(new Date()); }, [balance]);
 
   const addRaid = (data) => {
     const net = parseSignedInt(data.inputValue);
@@ -51,6 +50,7 @@ export function useTracker() {
     if (raidCount > 0) note = note ? `${raidCount} raids · ${note}` : `${raidCount} raids`;
     setRaids((prev) => [{ id: Date.now(), ts, net, gross: null, gear: 0, kills: killsNum, character: 'Session', map: 'Bulk Session', extracted: net >= 0, session: true, raidCount, note, date: new Date(ts).toLocaleString() }, ...prev]);
     setBalance(b * 1000);
+    setLastBalanceSet(new Date());
     return true;
   };
 
@@ -60,6 +60,7 @@ export function useTracker() {
     amount = isCost ? -Math.abs(amount) : Math.abs(amount);
     setTransactions((prev) => [{ id: Date.now(), ts: Date.now(), type, amount, date: new Date().toLocaleString() }, ...prev]);
     setBalance((b) => b + amount);
+    setLastBalanceSet(new Date());
     return true;
   };
   const removeTransaction = (id) => {
@@ -75,6 +76,7 @@ export function useTracker() {
     if (delta === 0) return;
     setTransactions((prev) => [{ id: Date.now(), ts: Date.now(), type: 'Sync ⬡', amount: delta, date: new Date().toLocaleString() }, ...prev]);
     setBalance(newBal);
+    setLastBalanceSet(new Date());
   };
 
   const exportBackup = () => {
