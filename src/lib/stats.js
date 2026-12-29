@@ -31,13 +31,18 @@ export const buildLedgerDays = (raids, transactions = [], balance) => {
     ...transactions.map((t) => ({ kind: 'tx', ts: t.ts, net: t.amount, label: t.type, sub: t.date, id: 't' + t.id })),
   ];
   events.sort((a, b) => a.ts - b.ts);
+  const wakeIdsGlobal = new Set();
+  for (let i = 1; i < events.length; i++) {
+    const gap = (events[i].ts - events[i - 1].ts) / (1000 * 60 * 60);
+    if (gap >= 24) wakeIdsGlobal.add(events[i].id);
+  }
   const byDay = {};
   for (const e of events) { const key = new Date(e.ts).toDateString(); (byDay[key] = byDay[key] || []).push(e); }
   const days = Object.entries(byDay).map(([key, evs]) => {
     const dayStart = new Date(evs[0].ts); dayStart.setHours(0, 0, 0, 0);
     const deltaFromDayOn = events.filter((e) => e.ts >= dayStart.getTime()).reduce((s, e) => s + e.net, 0);
     let running = balance - deltaFromDayOn;
-    const rows = evs.map((e) => { running += e.net; return { ...e, running }; });
+    const rows = evs.map((e, idx) => { running += e.net; return { ...e, running, isFirst: idx === 0, isLast: idx === evs.length - 1, isWake: wakeIdsGlobal.has(e.id) }; });
     return { key, dateLabel: fmtDay(evs[0].ts), startBal: balance - deltaFromDayOn, endBal: running, rows };
   });
   days.sort((a, b) => b.rows[b.rows.length - 1].ts - a.rows[a.rows.length - 1].ts);
@@ -123,5 +128,7 @@ export const buildInsights = (raids, balance, goal = 5000000) => {
   }
   let best = null;
   for (const r of real) { if (!best || r.net > best.net) best = r; }
-  return { count, ext, extRate, net, avgNet, kills, deaths, kd, hourDeaths, hourRuns, lateDeaths, modes, best };
+  const activeDays = new Set(real.map(r => new Date(r.ts).toDateString())).size;
+  const dailyPace = activeDays > 0 ? (count / activeDays).toFixed(1) : '—';
+  return { count, ext, extRate, net, avgNet, kills, deaths, kd, hourDeaths, hourRuns, lateDeaths, modes, best, dailyPace };
 };
