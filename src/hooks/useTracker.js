@@ -139,7 +139,7 @@ export function useTracker() {
   const insights = useMemo(() => buildInsights(raids, balance), [raids, balance]);
   const txNet = transactions.reduce((s, t) => s + t.amount, 0);
 
-  return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus,
+  return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus, lastBalanceSet,
     addRaid, removeRaid, editRaid, saveSession, addTransaction, removeTransaction, syncBalance,
     exportBackup, importBackup, resetAll,
     count, todayStats, weeklyStats, allStats, todayCount, todayExtractionRate, todayKd,
