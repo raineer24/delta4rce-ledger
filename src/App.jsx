@@ -5,7 +5,6 @@ import { useEscapeClose } from './hooks/useEscapeClose';
 import StatsHeader from './components/StatsHeader';
 import RaidForm from './components/RaidForm';
 import RaidList from './components/RaidList';
-import SessionModal from './components/SessionModal';
 import LedgerModal from './components/LedgerModal';
 import OperatorStats from './components/OperatorStats';
 import Insights from './components/Insights';
@@ -13,10 +12,9 @@ import QuarterlyModal from './components/QuarterlyModal';
 
 export default function App() {
   const t = useTracker();
-  const [showSession, setShowSession] = useState(false);
   const [showLedger, setShowLedger] = useState(false);
   const [showQuarterly, setShowQuarterly] = useState(false);
-  const closeAll = useCallback(() => { setShowSession(false); setShowLedger(false); setShowQuarterly(false); }, []);
+  const closeAll = useCallback(() => { setShowLedger(false); setShowQuarterly(false); }, []);
   useEscapeClose(closeAll);
 
   const sync = () => {
@@ -31,13 +29,12 @@ export default function App() {
       <p className="sub">Track Zero Dam net earnings in Tekniq Alloys</p>
       <StatsHeader {...t} onOpenQuarterly={() => setShowQuarterly(true)} />
       <RaidForm balance={t.balance} lastBalanceSet={t.lastBalanceSet} allStats={t.allStats} loadoutCost={t.loadoutCost} setLoadoutCost={t.setLoadoutCost} lastOperator={t.lastOperator} addRaid={t.addRaid}
-        onOpenSession={() => setShowSession(true)} onSync={sync}
+        onSync={sync}
         onOpenLedger={() => setShowLedger(true)} onExport={t.exportBackup} onImport={t.importBackup} />
       <Insights insights={t.insights} balance={t.balance} />
-      <RaidList raids={t.raids} count={t.count} raidGroups={t.raidGroups}
+      <RaidList raids={t.raids} count={t.count} txCount={t.transactions.length} raidGroups={t.raidGroups}
         raidBalances={t.raidBalances} onRemove={t.removeRaid} onEdit={t.editRaid} onReset={t.resetAll} />
       <OperatorStats stats={t.operatorStats} />
-      {showSession && <SessionModal balance={t.balance} onClose={() => setShowSession(false)} onSave={t.saveSession} />}
       {showLedger && <LedgerModal ledgerDays={t.ledgerDays} onClose={() => setShowLedger(false)} />}
       {showQuarterly && <QuarterlyModal raids={t.raids} onClose={() => setShowQuarterly(false)} />}
     </div>
