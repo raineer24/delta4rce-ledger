@@ -3,7 +3,7 @@ import { OPERATORS, MAPS } from '../lib/constants';
 import { fmt, fmtTime, nowDateStr, nowTimeStr, parseSignedInt, parseUnsignedInt } from '../lib/format';
 
 export default function RaidForm({ balance, lastBalanceSet, allStats, loadoutCost, setLoadoutCost, lastOperator, addRaid,
-  onOpenSession, onAddTx, onSync, onOpenLedger, onExport, onImport }) {
+  onSync, onOpenLedger, onExport, onImport }) {
   const [inputValue, setInputValue] = useState('');
   const [grossInput, setGrossInput] = useState('');
   const [kills, setKills] = useState('');
@@ -34,8 +34,6 @@ export default function RaidForm({ balance, lastBalanceSet, allStats, loadoutCos
       <div className="balance-main"><span className="label">Current Balance</span><span className="balance">{fmt(Math.round(balance / 1000))}K ⬡</span>{lastBalanceSet && (<span style={{ display: "block", fontSize: "0.65rem", color: "#6a7a6a", marginTop: "2px", letterSpacing: "0.05em", textTransform: "uppercase" }}>as of {fmtTime(lastBalanceSet.getTime())}</span>)}</div>
       <div><span className="label">All-Time Net</span><span className={allStats.total >= 0 ? 'gain' : 'loss'}>{allStats.total >= 0 ? '+' : ''}{fmt(allStats.total)}</span></div>
       <div className="balance-actions">
-        <button className="session-btn" onClick={onOpenSession}>🧮 Log Session</button>
-        <button className="tx-btn" onClick={onAddTx}>💰 Log Tx</button>
         <button className="sync-btn" onClick={onSync}>Sync ⬡</button>
         <button className="ledger-btn" onClick={onOpenLedger}>📜 Ledger</button>
         <button className="backup-btn" onClick={onExport}>⬇ Backup</button>

@@ -38,37 +38,7 @@ export function useTracker() {
   const removeRaid = (id) => setRaids((prev) => prev.filter((r) => r.id !== id));
   const editRaid = (id, updates) => setRaids((prev) => prev.map((r) => (r.id === id ? { ...r, ...updates } : r)));
 
-  const saveSession = (data) => {
-    const a = parseUnsignedInt(data.sStart), b = parseUnsignedInt(data.sEnd);
-    if (isNaN(a) || isNaN(b)) return false;
-    const net = (b - a) * 1000;
-    const killsNum = parseUnsignedInt(data.sKills) || 0;
-    const raidCount = parseUnsignedInt(data.sCount) || 0;
-    let ts = new Date(`${data.sDate}T${data.sTime || '00:00'}`).getTime();
-    if (isNaN(ts)) ts = Date.now();
-    let note = (data.sNote || '').trim();
-    if (raidCount > 0) note = note ? `${raidCount} raids · ${note}` : `${raidCount} raids`;
-    setRaids((prev) => [{ id: Date.now(), ts, net, gross: null, gear: 0, kills: killsNum, character: 'Session', map: 'Bulk Session', extracted: net >= 0, session: true, raidCount, note, date: new Date(ts).toLocaleString() }, ...prev]);
-    setBalance(b * 1000);
-    setLastBalanceSet(new Date());
-    return true;
-  };
 
-  const addTransaction = (type, amountStr, isCost) => {
-    let amount = parseSignedInt(amountStr);
-    if (isNaN(amount)) return false;
-    amount = isCost ? -Math.abs(amount) : Math.abs(amount);
-    setTransactions((prev) => [{ id: Date.now(), ts: Date.now(), type, amount, date: new Date().toLocaleString() }, ...prev]);
-    setBalance((b) => b + amount);
-    setLastBalanceSet(new Date());
-    return true;
-  };
-  const removeTransaction = (id) => {
-    const tx = transactions.find((t) => t.id === id);
-    if (!tx) return;
-    setTransactions((prev) => prev.filter((t) => t.id !== id));
-    setBalance((b) => b - tx.amount);
-  };
   const syncBalance = (newBalK) => {
     const k = parseUnsignedInt(newBalK);
     if (isNaN(k)) return;
@@ -141,12 +111,11 @@ export function useTracker() {
   const raidGroups = useMemo(() => buildRaidGroups(raids, SLEEP_GAP_HOURS), [raids]);
   const operatorStats = useMemo(() => buildOperatorStats(raids), [raids]);
   const insights = useMemo(() => buildInsights(raids, balance), [raids, balance]);
-  const txNet = transactions.reduce((s, t) => s + t.amount, 0);
 
   return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus, lastBalanceSet,
-    addRaid, removeRaid, editRaid, saveSession, addTransaction, removeTransaction, syncBalance,
+    addRaid, removeRaid, editRaid, syncBalance,
     exportBackup, importBackup, resetAll,
     count, todayStats, weeklyStats, allStats, todayCount, todayExtractionRate, todayKd,
     yesterdayStats, dayBeforeStats, yesterdayCount, dayBeforeCount, yesterdayExtRate, dayBeforeExtRate,
-    weeklyCount, weeklyExtRate, weekLabel, avgExtractedValue, weekAvgLoot, raidBalances, ledgerDays, raidGroups, operatorStats, insights, txNet };
+    weeklyCount, weeklyExtRate, weekLabel, avgExtractedValue, weekAvgLoot, raidBalances, ledgerDays, raidGroups, operatorStats, insights };
 }
