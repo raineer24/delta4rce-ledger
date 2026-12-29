@@ -138,7 +138,7 @@ const insights = useMemo(() => {
   return { ...base, avgDaily };
 }, [raids, balance, avgDaily]);
 
-  return { raids, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus,
+  return { raids, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus, lastBalanceSet, lastBalanceSet,
     addRaid, removeRaid, editRaid, saveSession, syncBalance,
     exportBackup, importBackup, resetAll,
     count, todayStats, weeklyStats, allStats, todayCount, todayExtractionRate, todayKd,
