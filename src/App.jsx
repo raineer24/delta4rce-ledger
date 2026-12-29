@@ -30,7 +30,7 @@ export default function App() {
       <h1>Delta Force — Raid Ledger</h1>
       <p className="sub">Track Zero Dam net earnings in Tekniq Alloys</p>
       <StatsHeader {...t} onOpenQuarterly={() => setShowQuarterly(true)} />
-      <RaidForm balance={t.balance} allStats={t.allStats} loadoutCost={t.loadoutCost} setLoadoutCost={t.setLoadoutCost} lastOperator={t.lastOperator} addRaid={t.addRaid}
+      <RaidForm balance={t.balance} lastBalanceSet={t.lastBalanceSet} allStats={t.allStats} loadoutCost={t.loadoutCost} setLoadoutCost={t.setLoadoutCost} lastOperator={t.lastOperator} addRaid={t.addRaid}
         onOpenSession={() => setShowSession(true)} onSync={sync}
         onOpenLedger={() => setShowLedger(true)} onExport={t.exportBackup} onImport={t.importBackup} />
       <Insights insights={t.insights} balance={t.balance} />
