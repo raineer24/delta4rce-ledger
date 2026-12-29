@@ -5,6 +5,8 @@ import { getTodayStart, getYesterdayStart, getDayBeforeStart, get7DaysAgo, fmt, 
 import { calcStats, computeRaidBalances, buildLedgerDays, buildRaidGroups, buildOperatorStats, buildInsights } from '../lib/stats';
 
 const INITIAL = loadSeed() || loadInitial();
+const LEGACY_RAIDS = 0;
+const LEGACY_DAYS = 0;
 
 export function useTracker() {
   const [raids, setRaids] = useState(INITIAL.raids || []);
@@ -110,7 +112,18 @@ export function useTracker() {
   const ledgerDays = useMemo(() => buildLedgerDays(raids, transactions, balance), [raids, transactions, balance]);
   const raidGroups = useMemo(() => buildRaidGroups(raids, SLEEP_GAP_HOURS), [raids]);
   const operatorStats = useMemo(() => buildOperatorStats(raids), [raids]);
-  const insights = useMemo(() => buildInsights(raids, balance), [raids, balance]);
+  const avgDaily = useMemo(() => {
+  const actualRaids = raids.filter((r) => !r.session);
+  const totalRaids = actualRaids.length + LEGACY_RAIDS;
+  const appDays = actualRaids.length > 0 ? Math.max(1, Math.ceil((Math.max(...actualRaids.map((r) => r.ts || new Date(r.date).getTime())) - Math.min(...actualRaids.map((r) => r.ts || new Date(r.date).getTime()))) / 86400000)) : 0;
+  const totalDays = LEGACY_DAYS + appDays;
+  return totalRaids / totalDays;
+}, [raids]);
+
+const insights = useMemo(() => {
+  const base = buildInsights(raids, balance);
+  return { ...base, avgDaily };
+}, [raids, balance, avgDaily]);
 
   return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus, lastBalanceSet,
     addRaid, removeRaid, editRaid, syncBalance,
