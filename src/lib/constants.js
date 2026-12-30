@@ -38,4 +38,3 @@ export const OPERATOR_LIST = Object.entries(OPERATORS)
 export const OPERATOR_META = Object.fromEntries(OPERATOR_LIST.map((o) => [o.name, o]));
 
 export const CHARACTERS = [...OPERATOR_LIST.map((o) => o.name), 'Other'];
-export const MAPS = ['Zero Dam - Easy', 'Zero Dam - Normal', 'Zero Dam - Hard', 'Other'];
