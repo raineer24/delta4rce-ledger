@@ -11,10 +11,8 @@ export default function Insights({ insights: i }) {
         <div className="ins-card"><span className="ins-k">K / Raid</span><span className="ins-v">{(i.kills / i.count).toFixed(2)}</span><span className="ins-s">K/D {i.kd.toFixed(2)}</span></div>
         <div className="ins-card"><span className="ins-k">Avg Net / Run</span><span className={`ins-v ${i.avgNet >= 0 ? 'gain' : 'loss'}`}>{i.avgNet >= 0 ? '+' : ''}{fmt(Math.round(i.avgNet))}</span><span className="ins-s">total {i.net >= 0 ? '+' : ''}{fmt(i.net)}</span></div>
         <div className="ins-card"><span className="ins-k">Best Run</span><span className="ins-v gain">{i.best ? '+' + fmt(i.best.net) : '—'}</span><span className="ins-s">{i.best ? i.best.character : ''}</span></div>
-        
-        {/* NEW CARD: Daily Pace */}
         <div className="ins-card"><span className="ins-k">Daily Pace</span><span className="ins-v">{i.avgDaily ? i.avgDaily.toFixed(1) : '—'}</span><span className="ins-s">runs/day · Trust your energy</span></div>
-        
+        <div className="ins-card"><span className="ins-k">🔥 Profit Streak</span><span className={`ins-v ${i.consecutiveProfitable >= 3 ? 'gain' : 'loss'}`}>{i.consecutiveProfitable} Runs</span><span className="ins-s">Net &gt; 0 · Extracted</span></div>
       </div>
       {Object.keys(i.modes).length > 0 && (
         <div className="ins-modes">
