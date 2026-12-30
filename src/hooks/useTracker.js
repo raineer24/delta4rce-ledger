@@ -9,7 +9,7 @@ const LEGACY_RAIDS = 0;
 const LEGACY_DAYS = 0;
 
 export function useTracker() {
-  const [raids, setRaids] = useState(INITIAL.raids || []);
+  const [raids, setRaids] = useState((INITIAL.raids || []).map(r => r.map === 'Zero Dam - Hard' ? { ...r, map: 'Zero Dam - Normal' } : r));
   const [transactions, setTransactions] = useState(INITIAL.transactions || []);
   const [balance, setBalance] = useState(typeof INITIAL.balance === 'number' ? INITIAL.balance : DEFAULT_BALANCE);
   const [loadoutCost, setLoadoutCost] = useState(typeof INITIAL.defaultGear === 'number' ? INITIAL.defaultGear : DEFAULT_GEAR);
@@ -124,16 +124,18 @@ export function useTracker() {
     
     // ✅ FIXED: Properly breaks on the first loss/death going backwards
     let streak = 0;
+    let streakNet = 0;
     for (const raid of raids) {
       if (raid.session) continue;
       if (raid.extracted && raid.net > 0) {
         streak++;
+        streakNet += raid.net;
       } else {
         break; 
       }
     }
 
-    return { ...base, avgDaily, consecutiveProfitable: streak };
+    return { ...base, avgDaily, consecutiveProfitable: streak, streakNet };
   }, [raids, balance, avgDaily]);
 
   return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus, lastBalanceSet,

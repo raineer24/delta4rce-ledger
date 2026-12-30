@@ -12,7 +12,7 @@ export default function Insights({ insights: i }) {
         <div className="ins-card"><span className="ins-k">Avg Profit / Run</span><span className={`ins-v ${i.avgNet >= 0 ? 'gain' : 'loss'}`}>{i.avgNet >= 0 ? '+' : ''}{fmt(Math.round(i.avgNet))}</span><span className="ins-s">All-time {i.net >= 0 ? '+' : ''}{fmt(i.net)}</span></div>
         <div className="ins-card"><span className="ins-k">Biggest Win</span><span className="ins-v gain">{i.best ? '+' + fmt(i.best.net) : '—'}</span><span className="ins-s">{i.best ? i.best.character : ''}</span></div>
         <div className="ins-card"><span className="ins-k">Runs Per Day</span><span className="ins-v">{i.avgDaily ? i.avgDaily.toFixed(1) : '—'}</span><span className="ins-s">Trust your energy</span></div>
-        <div className="ins-card"><span className="ins-k">🔥 Win Streak</span><span className={`ins-v ${i.consecutiveProfitable >= 3 ? 'gain' : 'loss'}`}>{i.consecutiveProfitable} in a row</span><span className="ins-s">Made money + got out alive</span></div>
+        <div className="ins-card"><span className="ins-k">🔥 Win Streak</span><span className={`ins-v ${i.consecutiveProfitable === 0 ? 'loss' : (i.consecutiveProfitable >= 3 ? 'gain' : '')}`}>{i.consecutiveProfitable} in a row</span><span className="ins-s">{i.consecutiveProfitable ? 'Made ' + fmt(Math.round(i.streakNet / 1000)) + 'K in ' + i.consecutiveProfitable + ' runs' : 'Streak broken'}</span></div>
       </div>
       {Object.keys(i.modes).length > 0 && (
         <div className="ins-modes">
