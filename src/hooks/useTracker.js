@@ -40,7 +40,6 @@ export function useTracker() {
   const removeRaid = (id) => setRaids((prev) => prev.filter((r) => r.id !== id));
   const editRaid = (id, updates) => setRaids((prev) => prev.map((r) => (r.id === id ? { ...r, ...updates } : r)));
 
-
   const syncBalance = (newBalK) => {
     const k = parseUnsignedInt(newBalK);
     if (isNaN(k)) return;
@@ -113,17 +112,29 @@ export function useTracker() {
   const raidGroups = useMemo(() => buildRaidGroups(raids, SLEEP_GAP_HOURS), [raids]);
   const operatorStats = useMemo(() => buildOperatorStats(raids), [raids]);
   const avgDaily = useMemo(() => {
-  const actualRaids = raids.filter((r) => !r.session);
-  const totalRaids = actualRaids.length + LEGACY_RAIDS;
-  const appDays = actualRaids.length > 0 ? Math.max(1, Math.ceil((Math.max(...actualRaids.map((r) => r.ts || new Date(r.date).getTime())) - Math.min(...actualRaids.map((r) => r.ts || new Date(r.date).getTime()))) / 86400000)) : 0;
-  const totalDays = LEGACY_DAYS + appDays;
-  return totalRaids / totalDays;
-}, [raids]);
+    const actualRaids = raids.filter((r) => !r.session);
+    const totalRaids = actualRaids.length + LEGACY_RAIDS;
+    const appDays = actualRaids.length > 0 ? Math.max(1, Math.ceil((Math.max(...actualRaids.map((r) => r.ts || new Date(r.date).getTime())) - Math.min(...actualRaids.map((r) => r.ts || new Date(r.date).getTime()))) / 86400000)) : 0;
+    const totalDays = LEGACY_DAYS + appDays;
+    return totalRaids / totalDays;
+  }, [raids]);
 
-const insights = useMemo(() => {
-  const base = buildInsights(raids, balance);
-  return { ...base, avgDaily };
-}, [raids, balance, avgDaily]);
+  const insights = useMemo(() => {
+    const base = buildInsights(raids, balance);
+    
+    // ✅ FIXED: Properly breaks on the first loss/death going backwards
+    let streak = 0;
+    for (const raid of raids) {
+      if (raid.session) continue;
+      if (raid.extracted && raid.net > 0) {
+        streak++;
+      } else {
+        break; 
+      }
+    }
+
+    return { ...base, avgDaily, consecutiveProfitable: streak };
+  }, [raids, balance, avgDaily]);
 
   return { raids, transactions, balance, loadoutCost, setLoadoutCost, lastOperator, lastSaved, saveStatus, lastBalanceSet,
     addRaid, removeRaid, editRaid, syncBalance,
